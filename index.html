@@ -67,9 +67,10 @@ input[type=number]{text-align:right;font-variant-numeric:tabular-nums}
 .auto{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;font-size:14px;padding:8px 10px;border-radius:8px;background:color-mix(in srgb,var(--em) 12%,transparent);margin-bottom:6px}
 .auto.man{background:var(--pan);border:1px dashed var(--gr)}
 .tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--em);color:#fff;margin-left:6px;vertical-align:1px}
-@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.res{order:-1}}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}}
 </style>
 <main class="band"><div class="wrap main">
+<div class="sticky"><span>每月自付</span><b class="num" id="stT">—</b></div>
 
 <form class="pan" id="frm" autocomplete="off">
   <h2>個案資料</h2>
@@ -131,7 +132,6 @@ input[type=number]{text-align:right;font-variant-numeric:tabular-nums}
 .rbar span{display:block;height:100%;background:var(--pki)}
 </style>
 <section class="res" aria-live="polite">
-  <div class="sticky"><span>每月自付</span><b class="num" id="stT">—</b></div>
   <div class="pan">
     <div class="hero">
       <div><p class="kl">家屬每月自付合計</p><div class="big num" id="tot">—</div></div>
