@@ -10,7 +10,7 @@
 <style>
 /* 第二階段：月底多人橫式結算。版面沿用收入表欄位順序；手機改為一人一張卡片。
    規則（115-12-08 與使用者確認）：
-   - 交通補助＝(半日＋全日)×2×115，趟數為 0 時補助為 0；交通小計＝距離×趟×11.5；小計大於補助的差額自付
+   - 社區式交通補助＝min(趟數, 天數×2)×115（115-12-08 改為依實際趟數）；小計＝距離×趟×11.5；小計大於補助的差額自付
    - 超額自費＝合計−上限（收差額）；部分負擔＝使用額度×比率
    - 上限預設依級數，可手改（6 個月內未用完額度累積）
    - 晚餐 BD02 已移除；AA 加給填金額（第 6–8 級）；喘息走喘息額度；餐飲等自費濃縮為一格金額 */
@@ -64,6 +64,8 @@ td.o{font-variant-numeric:tabular-nums}
 td.o.big{font-weight:700}
 td.o.bad{color:var(--red);font-weight:700}
 td.o.z{color:var(--mut)}
+tfoot td.bad{color:var(--red)}
+input.selfin{color:var(--red);font-weight:700}
 tfoot td{position:sticky;bottom:0;background:var(--pan);font-weight:700;border-top:2px solid var(--gr)}
 tfoot td.stk,tfoot td.stk2{z-index:2;background:var(--pan)}
 td input,td select{border:1px solid transparent;border-radius:4px;background:var(--inp);padding:3px 4px;min-height:30px;text-align:right;font-variant-numeric:tabular-nums}
@@ -150,8 +152,9 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
   <div id="view"></div>
 
   <details class="notes" open><summary>計算規則</summary><ul>
-    <li><b>社區式交通（BD03）補助</b>＝（半日＋全日）× 2 × 115，計入照顧額度；趟數填 0 表示未使用交通，補助為 0。</li>
-    <li><b>社區式交通小計</b>＝距離 × 趟數 × 11.5（縣府規定）；小計大於補助時，差額由個案自付。改趟數會改變小計與自付，<b>不影響補助</b>（補助依來日照天數）；距離是 0 時小計也是 0。趟數預設＝來日照天數 × 2，可自行修改（例如家屬自行接送、到社區關懷據點）。</li>
+    <li><b>社區式交通補助（BD03）</b>＝趟數 × 115，計入照顧額度；最多補助「來日照天數 × 2」趟，超過的趟數（例如到社區關懷據點）不補助。</li>
+    <li><b>趟數</b>預設＝來日照天數 × 2，可自行修改（例如家屬自行接送時填實際趟數），補助、小計、自付會跟著變。</li>
+    <li><b>社區式交通小計</b>＝距離 × 趟數 × 11.5（縣府規定）；小計大於補助時，差額由個案自付；距離是 0 時小計也是 0。</li>
     <li><b>合計</b>＝日照＋沐浴（200／次）＋交通補助。<b>超額自費</b>＝合計 − 上限。</li>
     <li><b>部分負擔</b>＝使用額度 × 比率（一般 16%、中低 5%、低收 0%），四捨五入；喘息同樣按比率；<b>政府補助</b>＝使用額度 − 部分負擔。</li>
     <li><b>上限</b>預設依級數；服務對象 6 個月內未用完的額度可累積，此時直接改上限（會以黃底標示）。</li>
@@ -178,7 +181,7 @@ function calc(r){
   const quota=r.quota??QUOTA[r.lv];
   const trips=r.trips??days*2;
   const dayAmt=r.half*ph+r.full*pf,bathAmt=r.bath*BATH;
-  const sub=trips>0?days*2*TRIP:0;
+  const sub=Math.min(trips,days*2)*TRIP;
   const fare=Math.round(r.dist*trips*FARE);
   const trSelf=Math.max(0,fare-sub);
   const aa=r.aa;
@@ -210,11 +213,11 @@ const COLS=[
  {g:'日間照顧',o:'dayAmt',h:'小計'},
  {g:'沐浴',k:'bath',h:'次',cls:'w3'},
  {g:'沐浴',o:'bathAmt',h:'小計'},
- {g:'社區式交通 BD03',k:'dist',h:'距離',step:.1},
- {g:'社區式交通 BD03',k:'trips',h:'趟',auto:r=>(r.half+r.full)*2,cls:'w3'},
- {g:'社區式交通 BD03',o:'fare',h:'小計'},
- {g:'社區式交通 BD03',o:'sub',h:'補助'},
- {g:'社區式交通 BD03',o:'trSelf',h:'自付',bad:1},
+ {g:'社區式交通',k:'dist',h:'距離',step:.1},
+ {g:'社區式交通',k:'trips',h:'趟',auto:r=>(r.half+r.full)*2,cls:'w3'},
+ {g:'社區式交通',o:'fare',h:'小計'},
+ {g:'社區式交通',o:'sub',h:'補助'},
+ {g:'社區式交通',o:'trSelf',h:'自付',bad:1},
  {g:'額度',o:'total',h:'合計',big:1},
  {g:'額度',o:'diff',h:'超出'},
  {g:'額度',o:'overSelf',h:'超額自費',bad:1},
@@ -222,7 +225,7 @@ const COLS=[
  {g:'喘息',k:'gaH',h:'半日',cls:'w3'},
  {g:'喘息',k:'resp',h:'剩餘額度',auto:r=>RESP(r.lv),cls:'w6'},
  {g:'喘息',o:'respOver',h:'超額自費',bad:1},
- {g:'自費項目',k:'other',h:'餐飲等',cls:'w6',self:1},
+ {g:'自費項目',k:'other',h:'餐飲等',cls:'w6 selfin',self:1,bad:1},
  {g:'合計',o:'used',h:'使用額度',sum:1},
  {g:'合計',o:'gov',h:'政府補助',sum:1},
  {g:'合計',k:'aa',h:'AA加給',cls:'w6'},
@@ -252,7 +255,7 @@ function inputHTML(c,r,i,card){
   if(c.t==='lv')return `<select data-i="${i}" data-k="lv">${[2,3,4,5,6,7,8].map(l=>`<option value="${l}"${l==v?' selected':''}>${l}</option>`).join('')}</select>`;
   if(c.t==='cls')return `<select data-i="${i}" data-k="cls">${[3,2,1].map(l=>`<option value="${l}"${l==v?' selected':''}>${CLS[l]}</option>`).join('')}</select>`;
   if(c.t==='text')return `<input type="text" data-i="${i}" data-k="name" value="${esc(v)}" placeholder="個案 ${i+1}">`;
-  const auto=c.auto&&v==null, cl=[card?'':c.cls||'',auto?'auto':'',c.auto&&v!=null&&v!==c.auto(r)?'cust':''].join(' ');
+  const auto=c.auto&&v==null, cl=[card?'':c.cls||'',c.self?'selfin':'',auto?'auto':'',c.auto&&v!=null&&v!==c.auto(r)?'cust':''].join(' ');
   return `<input type="number" inputmode="decimal" min="0" step="${c.step||1}" data-i="${i}" data-k="${c.k}" class="${cl}" value="${auto?'':v}" placeholder="${auto?c.auto(r):''}"${c.off&&c.off(r)?' disabled':''}${c.auto?' title="留白＝自動；手改後黃底，清空即恢復自動"':''}>`;
 }
 const outCls=(c,x)=>{const v=x[c.o];return 'o'+(c.big?' big':'')+(c.bad&&v>0?' bad':'')+(c.o==='diff'&&v<0?' bad':'')+(v===0?' z':'')};
@@ -271,7 +274,7 @@ function render(){
       h+=`<tr data-row="${i}"${x.overSelf>0?' class="flag"':''}><td class="stk num">${i+1}</td><td class="stk2">${inputHTML(COLS[0],r,i)}</td>`;
       h+=COLS.slice(1).map(c=>c.k?`<td class="${c.self?'g-self':''}">${inputHTML(c,r,i)}</td>`:`<td class="${outCls(c,x)}" data-o="${c.o}">${fmt(x[c.o])}</td>`).join('');
       h+=`<td><button class="del" data-del="${i}" title="刪除這一列" aria-label="刪除第 ${i+1} 列">×</button></td></tr>`});
-    h+=`</tbody><tfoot><tr><td class="stk"></td><td class="stk2">合計 ${R.length} 人</td>${COLS.slice(1).map(c=>`<td class="num" data-t="${c.k||c.o}"></td>`).join('')}<td></td></tr></tfoot></table></div>`;
+    h+=`</tbody><tfoot><tr><td class="stk"></td><td class="stk2">合計 ${R.length} 人</td>${COLS.slice(1).map(c=>`<td class="num${c.bad?' bad':''}" data-t="${c.k||c.o}"></td>`).join('')}<td></td></tr></tfoot></table></div>`;
     $('view').innerHTML=h;
   }else{
     let h='<div class="cards">';
@@ -300,7 +303,7 @@ function totals(){
 }
 function kpi(){
   const X=rows().map(calc),S=k=>X.reduce((a,x)=>a+x[k],0),n=X.filter(x=>x.overSelf>0).length;
-  $('kpi').innerHTML=[['人數',X.length+' 人'],['政府補助',fmt(S('gov'))],['AA加給',fmt(S('aa'))],['部分負擔',fmt(S('copay'))],['自費',fmt(S('self'))],['民眾負擔合計',fmt(S('pay'))],['總計',fmt(S('grand'))],['超額人數',n+' 人',n>0]]
+  $('kpi').innerHTML=[['人數',X.length+' 人'],['政府補助',fmt(S('gov'))],['AA加給',fmt(S('aa'))],['部分負擔',fmt(S('copay'))],['自費',fmt(S('self')),1],['民眾負擔合計',fmt(S('pay'))],['總計',fmt(S('grand'))],['超額人數',n+' 人',n>0]]
     .map(([l,v,b])=>`<div><p>${l}</p><b class="num${b?' bad':''}">${v}</b></div>`).join('');
 }
 
@@ -331,7 +334,7 @@ $('imp').onclick=()=>$('impF').click();
 $('impF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   const txt=(await f.text()).replace(/^﻿/,''),L=parseCSV(txt);if(L.length<2){alert('檔案沒有資料');return}
   const idx=Object.fromEntries(L[0].map((h,j)=>[h.trim(),j]));
-  const out=L.slice(1).filter(l=>l.some(v=>v.trim())).map(l=>{const r={...BLANK};for(const c of COLS){if(!c.k)continue;const j=idx[head(c)]??idx[head(c).replace('社區式交通 BD03','交通')];if(j==null)continue;const v=(l[j]??'').trim();
+  const out=L.slice(1).filter(l=>l.some(v=>v.trim())).map(l=>{const r={...BLANK};for(const c of COLS){if(!c.k)continue;const j=idx[head(c)]??idx[head(c).replace('社區式交通','社區式交通 BD03')]??idx[head(c).replace('社區式交通','交通')];if(j==null)continue;const v=(l[j]??'').trim();
     if(c.k==='name')r.name=v;else if(c.k==='cls')r.cls=+(Object.keys(CLS).find(k=>CLS[k]===v||v.includes(CLS[k].split(' ')[0]))||3);
     else if(c.k==='lv')r.lv=Math.min(8,Math.max(2,+v||5));else r[c.k]=v===''?(c.auto?null:0):+v.replace(/,/g,'')||0}
     for(const c of COLS)if(c.auto&&r[c.k]===c.auto(r))r[c.k]=null;return r});
@@ -371,7 +374,7 @@ function dlg(){
     if(aa)h+=`<p class="hint">另有 AA 加給 ${fmt(aa)} 元（直接撥給單位）。</p>`;
     h+=`<h3>每位個案</h3><table><thead><tr><th>No</th><th class="l">姓名／代號</th><th class="l">代碼 × 數量</th><th>金額</th><th>AA加給</th></tr></thead><tbody>`;
     R.forEach((r,i)=>{const L=codeLines(r);h+=`<tr><td class="num">${i+1}</td><td class="l">${esc(r.name||'個案 '+(i+1))}</td><td class="l">${L.map(([c,,p,q])=>`${c}×${q}`).join('、')||'—'}</td><td class="num">${fmt(L.reduce((s,[,,p,q])=>s+p*q,0))}</td><td class="num">${r.aa?fmt(r.aa):''}</td></tr>`});
-    h+='</tbody></table><p class="hint">數量為服務實際使用量；超過額度的部分仍列出，申報時請依額度內數量。BD03 數量＝補助趟數（來日照天數 × 2）。</p>';
+    h+='</tbody></table><p class="hint">數量為服務實際使用量；超過額度的部分仍列出，申報時請依額度內數量。BD03 數量＝補助趟數（實際趟數，最多來日照天數 × 2）。</p>';
   }else{
     const row=(c,n,p,unit)=>`<tr><td>${c}</td><td class="l">${n}</td><td class="num">${fmt(p)}${unit}</td><td class="num">${uc(p,16)}</td><td class="num">${uc(p,5)}</td></tr>`;
     h+=`<h3>照顧及專業服務（扣每月額度）</h3><table><thead><tr><th>代碼</th><th class="l">服務項目</th><th>支付金額</th><th>單次自付（一般 16%）</th><th>單次自付（中低 5%）</th></tr></thead><tbody>`;
