@@ -191,12 +191,16 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 .nt1 td.l{text-align:left}
 .nt1 td.red{font-weight:700}
 .nt1,.nt1 *{color:#000!important;font-family:"標楷體","DFKai-SB","BiauKai","TW-Kai","Kaiti TC","STKaiti",serif}
-.nt1 th,.nt1 td,.nt1 .big,.nt1 .ft,.nt1 .ft>div+div{border-color:#000!important}
+.nt1 th,.nt1 td,.nt1 .bt,.nt1 .bt *{border-color:#000!important}
 .nt1 .sg{display:grid;grid-template-columns:repeat(3,1fr);margin-top:6px;font-size:13px}
 .nt1 tr.sum td{font-weight:700}
-.nt1 .big{font-size:14px;font-weight:700;border:1px solid #555;border-top:0;padding:3px 6px}
-.nt1 .ft{display:grid;grid-template-columns:1.1fr 1fr;border:1px solid #555;border-top:0;font-size:11.5px}
-.nt1 .ft>div{padding:3px 6px}.nt1 .ft>div+div{border-left:1px solid #555}
+.nt1 .bt{display:grid;grid-template-columns:1fr 34mm;border:1px solid #000;border-top:0}
+.nt1 .big{font-size:14px;font-weight:700;padding:3px 6px}
+.nt1 .bt>div:first-child{display:flex;flex-direction:column}.nt1 .bt .ft{flex:1}
+.nt1 .stamp{border-left:1px solid #000;min-height:34mm;position:relative}
+.nt1 .stamp span{position:absolute;top:3px;left:5px;font-size:11px}
+.nt1 .ft{display:grid;grid-template-columns:1.15fr 1fr;border-top:1px solid #000;font-size:11.5px}
+.nt1 .ft>div{padding:3px 6px}.nt1 .ft>div+div{border-left:1px solid #000}
 .nt1 .sg{margin-top:4px}
 @page nt{size:A4 portrait;margin:8mm}
 .npage{page:nt}
@@ -270,6 +274,7 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
     <li><b>社區式交通小計</b>＝距離 × 趟數 × 11.5（縣府規定）；小計大於補助時，差額由個案自付；距離是 0 時小計也是 0。</li>
     <li><b>合計</b>＝日照＋沐浴（200／次）＋交通補助。<b>超額自費</b>＝合計 − 上限。</li>
     <li><b>部分負擔</b>＝使用額度 × 比率（一般 16%、中低 5%、低收 0%），四捨五入；喘息同樣按比率；<b>政府補助</b>＝使用額度 − 部分負擔。</li>
+    <li><b>收款方式</b>：每位個案選現金、匯款或其他，印在費用明細及收據上；「帶入上月名單」會沿用。</li>
     <li><b>評估日</b>：填縣府評估或複評日期。滿 6 個月的當月顯示紅底、下個月滿顯示黃底；「帶入上月名單」與中心月結表也會提醒。</li>
     <li><b>上限（額度累積）</b>：填了評估日，系統會自動累積。評估日起 6 個月內（例 6/15～12/14），本月上限＝期間內各月標準額度合計 − 期間內前幾個月已使用額度；評估當月算一整個月。有累積時以<b>藍底</b>顯示，滑鼠移上去可看累積金額。若期間內缺某月資料（例如那個月沒在本系統結算），會以紅色虛線框提醒，請手動輸入上限（黃底）。期間結束或複評後改填新的評估日即重新計算。</li>
     <li><b>喘息</b> GA03 全日 1,250、GA04 半日 625，扣喘息剩餘額度（預設第 2–6 級 32,340、第 7–8 級 48,510，可改），超過部分自費。「帶入上月名單」時，剩餘額度會自動扣掉上月使用量，每年 1 月恢復全年額度。</li>
@@ -279,15 +284,15 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
   </ul></details>
 </main>
 <div id="nt" hidden><div class="rbar"><b>費用通知單</b>
-  <label>標題 <select id="nTitle" class="mon"><option>收據</option><option>費用通知單</option></select></label>
+  <label>標題 <select id="nTitle" class="mon"><option>費用明細及收據</option><option>費用通知單</option><option>收據</option></select></label>
   <label>開立日期 <input type="date" id="nDate" class="mon"></label>
-  <label>收款方式 <select id="nPay" class="mon"><option>現金</option><option>匯款</option><option value="">（空白）</option></select></label>
+  <label>收款方式 <select id="nPay" class="mon"><option value="*">依個案設定</option><option value="□">□現金 □匯款 □其他（勾選用）</option><option value="">（空白）</option></select></label>
   <label class="ck" id="nSelW"><input type="checkbox" id="nSel"> 只印勾選的個案</label>
   <button class="btn" id="nOrg">機構資料</button>
   <span class="sp"></span><span class="hint" id="nCnt"></span><button class="btn p" id="nPrint">列印／存 PDF</button><button class="btn" id="nClose">關閉</button></div>
   <div class="orgf" id="orgF" hidden>
     <label>機構名稱<input data-o="org"></label><label>地址<input data-o="addr"></label><label>電話<input data-o="tel"></label><label>傳真<input data-o="fax"></label>
-    <label>匯款帳號<input data-o="acct"></label><label>銀行代號<input data-o="bank"></label>
+    <label>金融機構<input data-o="bname"></label><label>銀行戶名<input data-o="holder"></label><label>匯款帳號<input data-o="acct"></label><label>銀行代號<input data-o="bank"></label>
   </div>
   <div id="nBody"></div></div>
 <div id="rpt" hidden><div class="rbar"><b>中心月結表</b><label class="ck"><input type="checkbox" id="rDet"> 附個案明細</label><span class="sp"></span><button class="btn p" id="rPrint">列印／存 PDF</button><button class="btn" id="rClose">關閉</button></div><div id="rBody"></div></div>
@@ -303,7 +308,7 @@ const CLS={3:'一般 16%',2:'中低 5%',1:'低收 0%'};
 // 部分負擔算法：'total'＝使用額度 × 比率（中心現行做法，115-12-08 決定先採用）；'unit'＝每單位自付額無條件去尾 × 次數（給付辦法附表五）
 const COPAY_MODE='total';
 const TRIP=115,FARE=11.5,BATH=200,GAF=1250,GAH=625;
-const BLANK={d:null,name:'',eval:'',lv:5,quota:null,cls:3,half:0,full:0,bath:0,dist:0,trips:null,aa:0,gaF:0,gaH:0,resp:null,other:0};
+const BLANK={d:null,pay:'現金',name:'',eval:'',lv:5,quota:null,cls:3,half:0,full:0,bath:0,dist:0,trips:null,aa:0,gaF:0,gaH:0,resp:null,other:0};
 const AQ=new WeakMap(),AQI=new WeakMap(); // 自動累積上限（由 computeAQ 依歷史月份計算）
 function calc(r){
   const [pf,ph]=PRICE[r.lv],days=r.half+r.full,pct=PCT[r.cls];
@@ -338,6 +343,7 @@ const COLS=[
  {g:'個案',k:'eval',h:'評估日',t:'date'},
  {g:'個案',k:'quota',h:'補助上限',auto:r=>AQ.get(r)??QUOTA[r.lv],cls:'w6'},
  {g:'個案',k:'cls',h:'福利身分',t:'cls'},
+ {g:'個案',k:'pay',h:'收款方式',t:'pay'},
  {g:'日間照顧',k:'d',h:'服務日期',t:'dates'},
  {g:'日間照顧',k:'half',h:'半日',cls:'w3'},
  {g:'日間照顧',k:'full',h:'全日',cls:'w3'},
@@ -411,6 +417,7 @@ function quotaTitle(r){const i=AQI.get(r);if(r.quota!=null)return '已手動輸�
   if(!i)return '依級數標準額度（留白＝自動）';
   if(i.miss)return `評估期間 ${i.period}：缺 ${i.miss.join('、')} 的資料，無法自動累積，請手動輸入`;
   return `含累積額度 ${fmt(i.carry)}（評估期間 ${i.period}）`}
+const PAYS=['現金','匯款','其他'];
 // 服務日期
 const DK=['full','half','bath','gaF','gaH'];
 const hasD=r=>r.d&&Object.keys(r.d).length>0;
@@ -421,6 +428,7 @@ function applyD(r){if(!hasD(r)){r.d=null;return}const V=Object.values(r.d),c=ch=
 function inputHTML(c,r,i,card){
   const v=r[c.k];
   if(c.t==='lv')return `<select data-i="${i}" data-k="lv">${[2,3,4,5,6,7,8].map(l=>`<option value="${l}"${l==v?' selected':''}>${l}</option>`).join('')}</select>`;
+  if(c.t==='pay')return `<select data-i="${i}" data-k="pay">${PAYS.map(l=>`<option${l===(v||'現金')?' selected':''}>${l}</option>`).join('')}</select>`;
   if(c.t==='cls')return `<select data-i="${i}" data-k="cls">${[3,2,1].map(l=>`<option value="${l}"${l==v?' selected':''}>${CLS[l]}</option>`).join('')}</select>`;
   if(c.t==='dates'){const n=dCount(r);return `<button class="ddb${n?' on':''}" data-dd="${i}" title="點選逐日登記全日／半日／沐浴／喘息">${n?`已登 ${n} 天`:'登記日期'}</button>`}
   if(c.t==='date'){const e=evalDue(r);return `<input type="date" data-i="${i}" data-k="eval" value="${esc(v||'')}" class="dt${e?' '+e.state:''}" title="${e?'滿 6 個月：'+ymd(e.due):'縣府評估（或複評）日期'}">`}
@@ -484,6 +492,7 @@ function kpi(){
 $('view').addEventListener('input',e=>{const t=e.target,i=+t.dataset.i,k=t.dataset.k;if(isNaN(i)||!k)return;const r=rows()[i];
   if(k==='name'){r.name=t.value;save();computeAQ();refreshQuota(i);refreshRow(i);return}
   else if(k==='eval'){r.eval=t.value;save();computeAQ();const e=evalDue(r);t.className='dt'+(e?' '+e.state:'');t.title=e?'滿 6 個月：'+ymd(e.due):'';refreshQuota(i);refreshRow(i);return}
+  else if(k==='pay'){r.pay=t.value;save();return}
   else if(k==='lv'||k==='cls'){const old=r.lv;r[k]=+t.value;
     if(k==='lv'&&r.resp!=null&&RESP(old)!==RESP(r.lv))alert(`級數從 ${old} 改為 ${r.lv}，喘息年度額度不同（${fmt(RESP(old))} → ${fmt(RESP(r.lv))}），請確認「喘息剩餘額度」。`);
     save();render();return}
@@ -499,7 +508,7 @@ $('copyPrev').onclick=()=>{const p=store.months[prevMon(mon)];if(!p||!p.length){
   store.months[mon]=p.map(r=>{const x=calc({...BLANK,...r});
     // 喘息為年度額度：1 月恢復全年額度，其他月份＝上月剩餘 − 上月使用
     let resp=jan?null:Math.max(0,x.respLeft-x.respUsed);if(resp===RESP(r.lv))resp=null;
-    return {...BLANK,name:r.name,eval:r.eval||'',lv:r.lv,cls:r.cls,quota:null,dist:r.dist,resp}});
+    return {...BLANK,name:r.name,pay:r.pay||'現金',eval:r.eval||'',lv:r.lv,cls:r.cls,quota:null,dist:r.dist,resp}});
   save();render();
   const due=rows().map((r,i)=>[r,evalDue(r),i]).filter(([,e])=>e&&e.state!=='ok');
   if(due.length)alert(`評估日已滿或將滿 6 個月：\n${due.map(([r,e,i])=>`${r.name||'個案 '+(i+1)}：${ymd(e.due)}（${e.label}）`).join('\n')}\n\n補助上限請依實際核定調整。`)};
@@ -531,6 +540,7 @@ $('impF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)r
   const idx=Object.fromEntries(L[0].map((h,j)=>[h.trim(),j]));
   const out=L.slice(1).filter(l=>l.some(v=>v.trim())).map(l=>{const r={...BLANK};for(const c of COLS){if(!c.k)continue;const j=idx[head(c)]??idx[head(c).replace('社區式交通','社區式交通 BD03')]??idx[head(c).replace('社區式交通','交通')];if(j==null)continue;const v=(l[j]??'').trim();
     if(c.k==='d'){const m={};for(const [,k,f] of v.matchAll(/(\d+)([FHGgb]+)/g))m[+k]=f;r.d=Object.keys(m).length?m:null}
+    else if(c.k==='pay')r.pay=PAYS.includes(v)?v:'現金';
     else if(c.k==='name')r.name=v;else if(c.k==='eval')r.eval=/^\d{4}-\d{2}-\d{2}$/.test(v)?v:'';else if(c.k==='cls')r.cls=+(Object.keys(CLS).find(k=>CLS[k]===v||v.includes(CLS[k].split(' ')[0]))||3);
     else if(c.k==='lv')r.lv=Math.min(8,Math.max(2,+v||5));else r[c.k]=v===''?(c.auto?null:0):+v.replace(/,/g,'')||0}
     for(const c of COLS)if(c.auto&&r[c.k]===c.auto(r))r[c.k]=null;return r});
@@ -671,7 +681,7 @@ $('rDet').onchange=report;
 $('rPrint').onclick=()=>print();
 
 // ===== 費用通知單 =====
-const ORG0={org:'社團法人苗栗縣頭屋鄉象山社區發展協會附設苗栗縣私立象山社區長照機構',addr:'苗栗縣頭屋鄉象山村4鄰象山路197號',tel:'037-252256',fax:'037-255166',acct:'92401-01-003309-8',bank:'924',signer:'理事長：'};
+const ORG0={org:'社團法人苗栗縣頭屋鄉象山社區發展協會附設苗栗縣私立象山社區長照機構',addr:'苗栗縣頭屋鄉象山村4鄰象山路197號',tel:'037-252256',fax:'037-255166',bname:'頭屋鄉農會',holder:'社團法人苗栗縣頭屋鄉象山社區發展協會',acct:'92401-01-003309-8',bank:'924',signer:'理事長：'};
 const orgS=()=>{const o={...ORG0,...(store.org||{})};if(!o.org||o.org==='日間照顧中心')o.org=ORG0.org;return o};
 const CN='零壹貳參肆伍陸柒捌玖';
 function cnMoney(n){n=Math.round(n);if(!n)return '零元整';
@@ -704,7 +714,7 @@ function notices(){
   const dv=$('nDate').value||new Date().toISOString().slice(0,10);const [dy,dm,dd]=dv.split('-').map(Number);
   const [y,m]=mon.split('-').map(Number),title=$('nTitle').value,pay=$('nPay').value;
   $('nCnt').textContent=`共 ${list.length} 張`;
-  const one=([r,i],k)=>{const {x,L,pct,note}=noticeLines(r),no=`${dy-1911}${pad2(dm)}${pad2(dd)}${String(k+1).padStart(3,'0')}`;
+  const one=([r,i],k)=>{const {x,L,pct,note}=noticeLines(r),no=`${dy-1911}${pad2(dm)}${pad2(dd)}${String(i+1).padStart(3,'0')}`;
     const rowsH=L.map(l=>`<tr><td class="l">${l.n}</td><td>${l.p}</td><td>${l.u}</td><td>${l.q===''?'':l.q}</td><td>${l.co?fmt(l.co):l.q===''?'':'0'}</td><td>${l.sq||''}</td><td class="${l.sa?'red':''}">${fmt(l.sa)}</td><td>${fmt(l.co+l.sa)}</td><td class="dts">${l.dt||''}</td></tr>`).join('');
     const blanks=Math.max(0,5-L.length);
     return `<div class="nt1">
@@ -714,10 +724,10 @@ function notices(){
       <tr><th>服務項目</th><th>單價</th><th>部分<br>負擔</th><th>使用<br>次數</th><th>部分負<br>擔小計</th><th>自費<br>次數</th><th>自費<br>小計</th><th>合計</th><th>服務日期</th></tr>
       ${rowsH}${'<tr><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>'.repeat(blanks)}
       <tr class="sum"><td class="l">合計</td><td></td><td></td><td></td><td>${fmt(x.copay)}</td><td></td><td class="${x.self?'red':''}">${fmt(x.self)}</td><td>${fmt(x.pay)}</td><td></td></tr></table>
-      <div class="big">計新台幣：${cnMoney(x.pay)}</div>
-      <div class="ft"><div>住址：${esc(o.addr)}<br>電話：${esc(o.tel)}　傳真：${esc(o.fax)}<br>匯款帳號：${esc(o.acct)}<br>銀行代號：${esc(o.bank)}</div>
-      <div>收據單號：${no}<br>收款方式：${esc(pay)}<br>備註：${note.join('；')}</div></div>
-      <div class="sg"><span>理事長：</span><span>會計：</span><span>主責社工：</span></div></div>`};
+      <div class="bt"><div><div class="big">計新台幣：${cnMoney(x.pay)}</div>
+      <div class="ft"><div>金融機構：${esc(o.bname)}<br>銀行戶名：${esc(o.holder)}<br>銀行代號：${esc(o.bank)}<br>匯款帳號：${esc(o.acct)}<br>電話：${esc(o.tel)}　傳真：${esc(o.fax)}<br>住址：${esc(o.addr)}</div>
+      <div>收據單號：${no}<br>收款方式：${pay==='*'?esc(r.pay||'現金'):pay==='□'?'□現金　□匯款　□其他':''}<br>備註：${note.join('；')}</div></div></div><div class="stamp"><span>官章</span></div></div>
+      <div class="sg"><span>機構負責人：</span><span>會計：</span><span>業務負責人：</span></div></div>`};
   let h='';for(let k=0;k<list.length;k+=2)h+=`<div class="npage">${one(list[k],k)}${list[k+1]?one(list[k+1],k+1):''}</div>`;
   $('nBody').innerHTML=h||'<p class="empty">沒有需要開立的個案（民眾負擔為 0）。</p>';
 }
