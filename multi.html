@@ -78,6 +78,9 @@ td input[type=number]{width:4.2em}
 td input.w6{width:6.2em}
 td input.w3{width:3.4em}
 td input[type=text]{width:7em;text-align:left}
+.ddb{min-height:30px;padding:2px 8px;border:1px dashed var(--gr);border-radius:6px;background:var(--inp);font-size:13px;white-space:nowrap}
+.ddb.on{border:1px solid var(--em);color:var(--emd);font-weight:700}
+input.fromd{background:light-dark(#e3f4ea,#0f2e20)!important;color:var(--emd);font-weight:700}
 input.dt{width:9.2em;text-align:left}
 input.dt.due{background:light-dark(#ffd9dd,#4a1820);border-color:var(--red);color:var(--red);font-weight:700}
 input.dt.soon{background:light-dark(#fff1c2,#3a3110);border-color:light-dark(#e0b400,#8a6d00)}
@@ -115,6 +118,17 @@ tr.flag td.stk{box-shadow:inset 4px 0 var(--red)}
 .notes{font-size:13px;color:var(--mut);margin-top:14px}
 dialog{border:1px solid var(--line);border-radius:12px;padding:0;width:min(980px,96vw);max-height:90vh;background:var(--bg);color:var(--ink)}
 dialog::backdrop{background:rgba(0,0,0,.4)}
+.ddtool,.ddfoot{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 14px}
+.ddtool .sp,.ddfoot .sp{flex:1}
+.ddfoot{border-top:1px solid var(--line);position:sticky;bottom:0;background:var(--bg)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:4px 14px 10px}
+.cal .wd{text-align:center;font-size:12px;color:var(--mut);font-weight:700}
+.cal .dc{border:1px solid var(--line);border-radius:6px;padding:4px;display:grid;gap:3px;font-size:12px;background:var(--pan)}
+.cal .dc.we{background:light-dark(#fafafa,#0b1a13);opacity:.85}
+.cal .dc.has{border-color:var(--em);background:light-dark(#e3f4ea,#0f2e20)}
+.cal .dc b{font-size:14px}
+.cal select{width:100%;min-height:30px;font-size:13px;border:1px solid var(--gr);border-radius:4px;background:var(--bg)}
+.cal label{display:flex;gap:3px;align-items:center;cursor:pointer}
 .dh{position:sticky;top:0;display:flex;gap:12px;align-items:center;padding:10px 14px;background:var(--hd);border-bottom:1px solid var(--line);z-index:2}
 .dh b{font-size:18px;flex:1}
 #dbody{padding:12px 14px}
@@ -155,6 +169,44 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 .page .sign span{font-weight:700}
 .page .note{color:#666;font-size:11px;margin-top:6px}
 .page.det{page-break-before:always}
+
+/* 費用通知單：A4 直式一頁兩張 */
+#nt{position:fixed;inset:0;z-index:50;background:light-dark(#e9eeeb,#020a06);overflow:auto}
+.rbar label{font-size:14px;display:inline-flex;align-items:center;gap:4px}
+.orgf{display:grid;grid-template-columns:repeat(auto-fill,minmax(15em,1fr));gap:8px 12px;padding:10px max(3vw,14px);background:var(--pan);border-bottom:1px solid var(--line)}
+.orgf label{display:grid;gap:2px;font-size:12px;color:var(--mut)}
+.orgf input{min-height:36px;border:1px solid var(--gr);border-radius:6px;padding:4px 8px;background:var(--bg);font-size:14px}
+.npage{background:#fff;color:#111;width:210mm;max-width:100%;margin:16px auto;padding:8mm 10mm;box-shadow:0 2px 12px rgba(0,0,0,.15)}
+.nt1{height:128mm;display:flex;flex-direction:column;font-size:12px;line-height:1.35;overflow:hidden}
+.nt1+.nt1{border-top:1px dashed #888;padding-top:6mm;margin-top:6mm}
+.nt1 .t{text-align:center;font-size:14px;font-weight:700;margin:0;line-height:1.4}
+.nt1 .t span{margin-left:1.2em}
+.nt1 .hd{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;margin:4px 0 3px}
+.nt1 .hd div:nth-child(2){text-align:center}.nt1 .hd div:last-child{text-align:right}
+.nt1 table{width:100%;border-collapse:collapse;table-layout:fixed}
+.nt1 th,.nt1 td{border:1px solid #555;padding:2px 4px;text-align:right;color:#111;background:none;position:static;white-space:normal;word-break:break-all}
+.nt1 th{font-weight:500;text-align:center;font-size:12px}
+.nt1 td.dts{text-align:left;font-size:11.5px;line-height:1.25;word-break:normal;overflow-wrap:normal}
+.nt1 td{font-size:12.5px}
+.nt1 td.l{text-align:left}
+.nt1 td.red{font-weight:700}
+.nt1,.nt1 *{color:#000!important;font-family:"標楷體","DFKai-SB","BiauKai","TW-Kai","Kaiti TC","STKaiti",serif}
+.nt1 th,.nt1 td,.nt1 .big,.nt1 .ft,.nt1 .ft>div+div{border-color:#000!important}
+.nt1 .sg{display:grid;grid-template-columns:repeat(3,1fr);margin-top:6px;font-size:13px}
+.nt1 tr.sum td{font-weight:700}
+.nt1 .big{font-size:14px;font-weight:700;border:1px solid #555;border-top:0;padding:3px 6px}
+.nt1 .ft{display:grid;grid-template-columns:1.1fr 1fr;border:1px solid #555;border-top:0;font-size:11.5px}
+.nt1 .ft>div{padding:3px 6px}.nt1 .ft>div+div{border-left:1px solid #555}
+.nt1 .sg{margin-top:4px}
+@page nt{size:A4 portrait;margin:8mm}
+.npage{page:nt}
+@media print{
+  body.nmode>header,body.nmode>main,body.nmode #rpt{display:none!important}
+  body.nmode #nt{position:static;background:none;overflow:visible}
+  body.nmode .rbar,body.nmode .orgf{display:none!important}
+  body.nmode .npage{box-shadow:none;margin:0;padding:0;width:auto;break-after:page}
+  body.nmode .npage:last-child{break-after:auto}
+}
 @media print{
   body.rmode>header,body.rmode>main{display:none!important}
   body.rmode #rpt{position:static;background:none;overflow:visible}
@@ -196,6 +248,7 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
     <button class="btn" id="rst" title="從備份檔還原所有月份（同月份以備份檔為準）">全部還原</button><input type="file" id="rstF" accept=".json,application/json" hidden>
     <button class="btn" id="exp" title="只匯出目前選取月份的資料（CSV，可用 Excel 開啟）">匯出本月</button>
     <button class="btn" id="imp" title="把 CSV 匯入目前選取的月份">匯入本月</button><input type="file" id="impF" accept=".csv,text/csv" hidden>
+    <button class="btn p" id="ntBtn">費用通知單</button>
     <button class="btn p" id="rptBtn">中心月結表</button>
     <button class="btn" id="prt">列印</button>
     <button class="btn d" id="delSel" hidden>刪除勾選</button>
@@ -204,6 +257,10 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 
   <p class="bk" id="bkInfo"></p>
   <div class="kpi" id="kpi"></div>
+  <dialog id="ddDlg"><div class="dh"><b id="ddT">服務日期</b><button class="del" id="ddX" aria-label="關閉">×</button></div>
+    <div class="ddtool"><span class="hint">每天選出勤類型，沐浴另外勾選。</span><span class="sp"></span><button class="btn" data-pat="12345">全日-上班日</button><button class="btn" data-pat="135">全日-一三五</button><button class="btn" data-pat="24">全日-二四</button><button class="btn d" id="ddClr">清除全部</button></div>
+    <div id="ddCal" class="cal"></div>
+    <div class="ddfoot"><span id="ddSum"></span><span class="sp"></span><button class="btn" id="ddCancel">取消</button><button class="btn p" id="ddOk">套用</button></div></dialog>
   <dialog id="dlg"><div class="dh"><b>代碼一覽</b><span class="seg"><button id="tM" aria-pressed="true">本月申報</button><button id="tP" aria-pressed="false">代碼價目</button></span><button class="del" id="dx" aria-label="關閉">×</button></div><div id="dbody"></div></dialog>
   <div id="view"></div>
 
@@ -221,6 +278,18 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
     <li>資料只存在這台裝置的瀏覽器，不會上傳。建議每月結算完按「全部備份」，把備份檔存到中心的雲端資料夾；換電腦或清除瀏覽器紀錄後，用「全部還原」即可找回所有月份。備份檔含個案姓名，請勿放進 GitHub 專案資料夾。</li>
   </ul></details>
 </main>
+<div id="nt" hidden><div class="rbar"><b>費用通知單</b>
+  <label>標題 <select id="nTitle" class="mon"><option>收據</option><option>費用通知單</option></select></label>
+  <label>開立日期 <input type="date" id="nDate" class="mon"></label>
+  <label>收款方式 <select id="nPay" class="mon"><option>現金</option><option>匯款</option><option value="">（空白）</option></select></label>
+  <label class="ck" id="nSelW"><input type="checkbox" id="nSel"> 只印勾選的個案</label>
+  <button class="btn" id="nOrg">機構資料</button>
+  <span class="sp"></span><span class="hint" id="nCnt"></span><button class="btn p" id="nPrint">列印／存 PDF</button><button class="btn" id="nClose">關閉</button></div>
+  <div class="orgf" id="orgF" hidden>
+    <label>機構名稱<input data-o="org"></label><label>地址<input data-o="addr"></label><label>電話<input data-o="tel"></label><label>傳真<input data-o="fax"></label>
+    <label>匯款帳號<input data-o="acct"></label><label>銀行代號<input data-o="bank"></label>
+  </div>
+  <div id="nBody"></div></div>
 <div id="rpt" hidden><div class="rbar"><b>中心月結表</b><label class="ck"><input type="checkbox" id="rDet"> 附個案明細</label><span class="sp"></span><button class="btn p" id="rPrint">列印／存 PDF</button><button class="btn" id="rClose">關閉</button></div><div id="rBody"></div></div>
 
 
@@ -234,7 +303,7 @@ const CLS={3:'一般 16%',2:'中低 5%',1:'低收 0%'};
 // 部分負擔算法：'total'＝使用額度 × 比率（中心現行做法，115-12-08 決定先採用）；'unit'＝每單位自付額無條件去尾 × 次數（給付辦法附表五）
 const COPAY_MODE='total';
 const TRIP=115,FARE=11.5,BATH=200,GAF=1250,GAH=625;
-const BLANK={name:'',eval:'',lv:5,quota:null,cls:3,half:0,full:0,bath:0,dist:0,trips:null,aa:0,gaF:0,gaH:0,resp:null,other:0};
+const BLANK={d:null,name:'',eval:'',lv:5,quota:null,cls:3,half:0,full:0,bath:0,dist:0,trips:null,aa:0,gaF:0,gaH:0,resp:null,other:0};
 const AQ=new WeakMap(),AQI=new WeakMap(); // 自動累積上限（由 computeAQ 依歷史月份計算）
 function calc(r){
   const [pf,ph]=PRICE[r.lv],days=r.half+r.full,pct=PCT[r.cls];
@@ -269,6 +338,7 @@ const COLS=[
  {g:'個案',k:'eval',h:'評估日',t:'date'},
  {g:'個案',k:'quota',h:'補助上限',auto:r=>AQ.get(r)??QUOTA[r.lv],cls:'w6'},
  {g:'個案',k:'cls',h:'福利身分',t:'cls'},
+ {g:'日間照顧',k:'d',h:'服務日期',t:'dates'},
  {g:'日間照顧',k:'half',h:'半日',cls:'w3'},
  {g:'日間照顧',k:'full',h:'全日',cls:'w3'},
  {g:'日間照顧',o:'dayAmt',h:'小計'},
@@ -341,14 +411,22 @@ function quotaTitle(r){const i=AQI.get(r);if(r.quota!=null)return '已手動輸�
   if(!i)return '依級數標準額度（留白＝自動）';
   if(i.miss)return `評估期間 ${i.period}：缺 ${i.miss.join('、')} 的資料，無法自動累積，請手動輸入`;
   return `含累積額度 ${fmt(i.carry)}（評估期間 ${i.period}）`}
+// 服務日期
+const DK=['full','half','bath','gaF','gaH'];
+const hasD=r=>r.d&&Object.keys(r.d).length>0;
+const dCount=r=>hasD(r)?Object.values(r.d).filter(v=>/[FHGg]/.test(v)).length:0;
+const dList=(r,re)=>hasD(r)?Object.keys(r.d).map(Number).sort((a,b)=>a-b).filter(k=>re.test(r.d[k])).map(k=>String(k).padStart(2,'0')).join(', '):'';
+function applyD(r){if(!hasD(r)){r.d=null;return}const V=Object.values(r.d),c=ch=>V.filter(v=>v.includes(ch)).length;
+  r.full=c('F');r.half=c('H');r.gaF=c('G');r.gaH=c('g');r.bath=c('b')}
 function inputHTML(c,r,i,card){
   const v=r[c.k];
   if(c.t==='lv')return `<select data-i="${i}" data-k="lv">${[2,3,4,5,6,7,8].map(l=>`<option value="${l}"${l==v?' selected':''}>${l}</option>`).join('')}</select>`;
   if(c.t==='cls')return `<select data-i="${i}" data-k="cls">${[3,2,1].map(l=>`<option value="${l}"${l==v?' selected':''}>${CLS[l]}</option>`).join('')}</select>`;
+  if(c.t==='dates'){const n=dCount(r);return `<button class="ddb${n?' on':''}" data-dd="${i}" title="點選逐日登記全日／半日／沐浴／喘息">${n?`已登 ${n} 天`:'登記日期'}</button>`}
   if(c.t==='date'){const e=evalDue(r);return `<input type="date" data-i="${i}" data-k="eval" value="${esc(v||'')}" class="dt${e?' '+e.state:''}" title="${e?'滿 6 個月：'+ymd(e.due):'縣府評估（或複評）日期'}">`}
   if(c.t==='text')return `<input type="text" data-i="${i}" data-k="name" value="${esc(v)}" placeholder="個案 ${i+1}">`;
-  const auto=c.auto&&v==null, cl=[c.k==='quota'&&v==null&&AQ.has(r)?'acc':'',c.k==='quota'&&v==null&&AQI.get(r)?.miss?'miss':'',card?'':c.cls||'',c.self?'selfin':'',auto?'auto':'',c.auto&&v!=null&&v!==c.auto(r)?'cust':''].join(' ');
-  return `<input type="number" inputmode="decimal" min="0" step="${c.step||1}" data-i="${i}" data-k="${c.k}" class="${cl}" value="${auto?'':v}" placeholder="${auto?c.auto(r):''}"${c.off&&c.off(r)?' disabled':''}${c.k==='quota'?` title="${quotaTitle(r)}"`:c.auto?' title="留白＝自動；手改後黃底，清空即恢復自動"':''}>`;
+  const ro=hasD(r)&&DK.includes(c.k);const auto=c.auto&&v==null, cl=[ro?'fromd':'',c.k==='quota'&&v==null&&AQ.has(r)?'acc':'',c.k==='quota'&&v==null&&AQI.get(r)?.miss?'miss':'',card?'':c.cls||'',c.self?'selfin':'',auto?'auto':'',c.auto&&v!=null&&v!==c.auto(r)?'cust':''].join(' ');
+  return `<input type="number" inputmode="decimal" min="0" step="${c.step||1}" data-i="${i}" data-k="${c.k}" class="${cl}" value="${auto?'':v}" placeholder="${auto?c.auto(r):''}"${c.off&&c.off(r)?' disabled':''}${ro?' readonly title="由服務日期計算；要改請按「登記日期」"':''}${c.k==='quota'?` title="${quotaTitle(r)}"`:c.auto?' title="留白＝自動；手改後黃底，清空即恢復自動"':''}>`;
 }
 const outCls=(c,x)=>{const v=x[c.o];return 'o'+(c.big?' big':'')+(c.bad&&v>0?' bad':'')+(c.o==='diff'&&v<0?' bad':'')+(v===0?' z':'')};
 
@@ -411,7 +489,8 @@ $('view').addEventListener('input',e=>{const t=e.target,i=+t.dataset.i,k=t.datas
     save();render();return}
   else{const c=COLS.find(c=>c.k===k);r[k]=t.value===''?(c.auto?null:0):Math.max(0,+t.value||0)}
   save();refreshRow(i)});
-$('view').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(!d)return;const i=+d.dataset.del,r=rows()[i];
+$('view').addEventListener('click',e=>{const dd=e.target.closest('[data-dd]');if(dd){openDD(+dd.dataset.dd);return}
+  const d=e.target.closest('[data-del]');if(!d)return;const i=+d.dataset.del,r=rows()[i];
   if(confirm(`刪除第 ${i+1} 列${r.name?'（'+r.name+'）':''}？`)){rows().splice(i,1);save();render()}});
 $('add').onclick=()=>{rows().push({...BLANK});save();render();const ins=document.querySelectorAll('[data-k=name]');ins[ins.length-1]?.focus()};
 $('copyPrev').onclick=()=>{const p=store.months[prevMon(mon)];if(!p||!p.length){alert(`找不到 ${prevMon(mon)} 的資料`);return}
@@ -444,14 +523,15 @@ $('delSel').onclick=()=>{const R=rows(),list=R.map((r,i)=>sel.has(r)?`${i+1}. ${
 const head=c=>c.g+'-'+c.h;
 $('exp').onclick=()=>{const R=rows(),q=s=>/[",\n]/.test(s)?'"'+String(s).replace(/"/g,'""')+'"':s;
   const lines=[['No',...COLS.map(head)].join(',')];
-  R.forEach((r,i)=>{const x=calc(r);lines.push([i+1,...COLS.map(c=>c.k?(c.k==='cls'?CLS[r.cls]:c.k==='trips'?x.trips:c.k==='quota'?x.quota:c.k==='resp'?x.respLeft:r[c.k]):x[c.o])].map(q).join(','))});
+  R.forEach((r,i)=>{const x=calc(r);lines.push([i+1,...COLS.map(c=>c.k?(c.k==='d'?(hasD(r)?Object.keys(r.d).map(Number).sort((a,b)=>a-b).map(k=>k+r.d[k]).join(' '):''):c.k==='cls'?CLS[r.cls]:c.k==='trips'?x.trips:c.k==='quota'?x.quota:c.k==='resp'?x.respLeft:r[c.k]):x[c.o])].map(q).join(','))});
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv'}));a.download=`日照月底結算_${mon}.csv`;a.click();URL.revokeObjectURL(a.href)};
 $('imp').onclick=()=>$('impF').click();
 $('impF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   const txt=(await f.text()).replace(/^﻿/,''),L=parseCSV(txt);if(L.length<2){alert('檔案沒有資料');return}
   const idx=Object.fromEntries(L[0].map((h,j)=>[h.trim(),j]));
   const out=L.slice(1).filter(l=>l.some(v=>v.trim())).map(l=>{const r={...BLANK};for(const c of COLS){if(!c.k)continue;const j=idx[head(c)]??idx[head(c).replace('社區式交通','社區式交通 BD03')]??idx[head(c).replace('社區式交通','交通')];if(j==null)continue;const v=(l[j]??'').trim();
-    if(c.k==='name')r.name=v;else if(c.k==='eval')r.eval=/^\d{4}-\d{2}-\d{2}$/.test(v)?v:'';else if(c.k==='cls')r.cls=+(Object.keys(CLS).find(k=>CLS[k]===v||v.includes(CLS[k].split(' ')[0]))||3);
+    if(c.k==='d'){const m={};for(const [,k,f] of v.matchAll(/(\d+)([FHGgb]+)/g))m[+k]=f;r.d=Object.keys(m).length?m:null}
+    else if(c.k==='name')r.name=v;else if(c.k==='eval')r.eval=/^\d{4}-\d{2}-\d{2}$/.test(v)?v:'';else if(c.k==='cls')r.cls=+(Object.keys(CLS).find(k=>CLS[k]===v||v.includes(CLS[k].split(' ')[0]))||3);
     else if(c.k==='lv')r.lv=Math.min(8,Math.max(2,+v||5));else r[c.k]=v===''?(c.auto?null:0):+v.replace(/,/g,'')||0}
     for(const c of COLS)if(c.auto&&r[c.k]===c.auto(r))r[c.k]=null;return r});
   if(rows().length&&!confirm(`匯入 ${out.length} 筆，覆蓋 ${mon} 現有的 ${rows().length} 筆？`))return;
@@ -590,6 +670,69 @@ $('rClose').onclick=()=>{$('rpt').hidden=true;document.body.classList.remove('rm
 $('rDet').onchange=report;
 $('rPrint').onclick=()=>print();
 
+// ===== 費用通知單 =====
+const ORG0={org:'社團法人苗栗縣頭屋鄉象山社區發展協會附設苗栗縣私立象山社區長照機構',addr:'苗栗縣頭屋鄉象山村4鄰象山路197號',tel:'037-252256',fax:'037-255166',acct:'92401-01-003309-8',bank:'924',signer:'理事長：'};
+const orgS=()=>{const o={...ORG0,...(store.org||{})};if(!o.org||o.org==='日間照顧中心')o.org=ORG0.org;return o};
+const CN='零壹貳參肆伍陸柒捌玖';
+function cnMoney(n){n=Math.round(n);if(!n)return '零元整';
+  const sec=v=>{const u=['','拾','佰','仟'];let o='',z=false;for(let i=3;i>=0;i--){const d=Math.floor(v/10**i)%10;if(d){if(z)o+='零';o+=CN[d]+u[i];z=false}else if(o)z=true}return o};
+  const hi=Math.floor(n/1e4),lo=n%1e4;let o='';if(hi)o+=sec(hi)+'萬';if(lo){if(hi&&lo<1000)o+='零';o+=sec(lo)}return o+'元整'}
+// 額度內／自費拆分（扣額度順序：半日 → 接送 → 全日 → 沐浴，與計算一致）
+function noticeLines(r){
+  const x=calc(r),pct=PCT[r.cls],[pf,ph]=PRICE[r.lv],tp=x.sub/TRIP;
+  const ad=dList(r,/[FH]/);
+  const items=[{k:'half',n:`日間照顧（半日）－第${r.lv-1}型`,p:ph,q:r.half},{k:'trip',n:'社區式服務交通接送',p:TRIP,q:tp},{k:'full',n:`日間照顧（全日）－第${r.lv-1}型`,p:pf,q:r.full},{k:'bath',n:'社區式協助沐浴',p:BATH,q:r.bath}];
+  const alloc=(its,cap)=>{let rem=cap;for(const it of its){it.cov=0;it.c=0;if(!it.q)continue;const n=Math.min(it.q,Math.floor(rem/it.p));it.c=n;it.cov=n*it.p;rem-=n*it.p;
+    if(n<it.q&&rem>0){it.cov+=rem;rem=0}}};
+  alloc(items,x.quota);
+  const ga=[{k:'gaF',n:'日間照顧中心喘息服務（全日）',p:GAF,q:r.gaF},{k:'gaH',n:'日間照顧中心喘息服務（半日）',p:GAH,q:r.gaH}];
+  alloc([ga[1],ga[0]],x.respLeft);
+  const fix=(its,target)=>{its.forEach(it=>it.co=Math.round(it.cov*pct/100));const d=target-its.reduce((a,it)=>a+it.co,0);const last=[...its].reverse().find(it=>it.co>0);if(last)last.co+=d};
+  fix(items,Math.round(Math.min(x.total,x.quota)*pct/100));fix(ga,Math.round(x.respUsed*pct/100));
+  const L=[],note=[];
+  for(const it of [items[2],items[0],items[3],items[1],...ga]){if(!it.q)continue;const selfAmt=it.q*it.p-it.cov,part=it.cov-it.c*it.p,used=it.c+(part>0?1:0);
+    if(part>0)note.push(`${it.n.replace(/（.*$/,'').replace('社區式','')}第 ${used} 次跨額度：額度內 ${fmt(part)} 元、超額自費 ${fmt(it.p-part)} 元`);
+    L.push({n:it.n,p:fmt(it.p),u:Math.round(it.p*pct/100),q:used,co:it.co,sq:it.q-used,sa:selfAmt,dt:{full:dList(r,/F/),half:dList(r,/H/),bath:dList(r,/b/),trip:ad,gaF:dList(r,/G/),gaH:dList(r,/g/)}[it.k]})}
+  if(x.trSelf)L.push({n:'社區式交通車資自付（超過補助）',p:'',u:'',q:'',co:0,sq:x.trips,sa:x.trSelf,dt:ad});
+  if(r.other)L.push({n:'餐飲等自費項目',p:'',u:'',q:'',co:0,sq:'',sa:r.other});
+  // 跨過上限那一單位：同時算在使用與自費，使用次數以額度內完整＋部分單位顯示
+  return {x,L,pct,note};
+}
+function notices(){
+  const o=orgS(),R=rows(),only=$('nSel').checked&&sel.size;
+  const list=R.map((r,i)=>[r,i]).filter(([r])=>(!only||sel.has(r))&&calc(r).pay>0);
+  const dv=$('nDate').value||new Date().toISOString().slice(0,10);const [dy,dm,dd]=dv.split('-').map(Number);
+  const [y,m]=mon.split('-').map(Number),title=$('nTitle').value,pay=$('nPay').value;
+  $('nCnt').textContent=`共 ${list.length} 張`;
+  const one=([r,i],k)=>{const {x,L,pct,note}=noticeLines(r),no=`${dy-1911}${pad2(dm)}${pad2(dd)}${String(k+1).padStart(3,'0')}`;
+    const rowsH=L.map(l=>`<tr><td class="l">${l.n}</td><td>${l.p}</td><td>${l.u}</td><td>${l.q===''?'':l.q}</td><td>${l.co?fmt(l.co):l.q===''?'':'0'}</td><td>${l.sq||''}</td><td class="${l.sa?'red':''}">${fmt(l.sa)}</td><td>${fmt(l.co+l.sa)}</td><td class="dts">${l.dt||''}</td></tr>`).join('');
+    const blanks=Math.max(0,5-L.length);
+    return `<div class="nt1">
+      <p class="t">${esc(o.org)}<span>${y-1911} 年 ${m} 月</span><span>${esc(title)}</span></p>
+      <div class="hd"><div>個案：${esc(r.name||'個案 '+(i+1))}<br>長照等級：${r.lv} 級</div><div>身分別：${CLS[r.cls].split(' ')[0]}</div><div>部分負擔比率：${pct}%</div></div>
+      <table><colgroup><col style="width:23%"><col style="width:6.5%"><col style="width:6%"><col style="width:5.5%"><col style="width:8%"><col style="width:5.5%"><col style="width:8%"><col style="width:8.5%"><col></colgroup>
+      <tr><th>服務項目</th><th>單價</th><th>部分<br>負擔</th><th>使用<br>次數</th><th>部分負<br>擔小計</th><th>自費<br>次數</th><th>自費<br>小計</th><th>合計</th><th>服務日期</th></tr>
+      ${rowsH}${'<tr><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>'.repeat(blanks)}
+      <tr class="sum"><td class="l">合計</td><td></td><td></td><td></td><td>${fmt(x.copay)}</td><td></td><td class="${x.self?'red':''}">${fmt(x.self)}</td><td>${fmt(x.pay)}</td><td></td></tr></table>
+      <div class="big">計新台幣：${cnMoney(x.pay)}</div>
+      <div class="ft"><div>住址：${esc(o.addr)}<br>電話：${esc(o.tel)}　傳真：${esc(o.fax)}<br>匯款帳號：${esc(o.acct)}<br>銀行代號：${esc(o.bank)}</div>
+      <div>收據單號：${no}<br>收款方式：${esc(pay)}<br>備註：${note.join('；')}</div></div>
+      <div class="sg"><span>理事長：</span><span>會計：</span><span>主責社工：</span></div></div>`};
+  let h='';for(let k=0;k<list.length;k+=2)h+=`<div class="npage">${one(list[k],k)}${list[k+1]?one(list[k+1],k+1):''}</div>`;
+  $('nBody').innerHTML=h||'<p class="empty">沒有需要開立的個案（民眾負擔為 0）。</p>';
+}
+$('ntBtn').onclick=()=>{if(!rows().length){alert(`${mon} 還沒有資料`);return}
+  if(!$('nDate').value)$('nDate').value=new Date().toISOString().slice(0,10);
+  $('nSelW').hidden=!sel.size;if(!sel.size)$('nSel').checked=false;
+  const o=orgS();document.querySelectorAll('#orgF [data-o]').forEach(i=>i.value=o[i.dataset.o]);
+  notices();$('nt').hidden=false;document.body.classList.add('nmode')};
+$('nClose').onclick=()=>{$('nt').hidden=true;document.body.classList.remove('nmode')};
+['nTitle','nDate','nPay','nSel'].forEach(id=>$(id).onchange=notices);
+$('nOrg').onclick=()=>{$('orgF').hidden=!$('orgF').hidden};
+$('orgF').addEventListener('input',e=>{const k=e.target.dataset.o;if(!k)return;store.org={...orgS(),[k]:e.target.value};save();notices()});
+$('nPrint').onclick=()=>print();
+
+
 // ===== 全部備份／還原 =====
 const pad2=n=>String(n).padStart(2,'0');
 const filled=()=>Object.keys(store.months).filter(m=>store.months[m].length).sort();
@@ -616,6 +759,34 @@ $('rstF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)r
   for(const m of ms)store.months[m]=d.months[m].map(r=>({...BLANK,...r}));
   if(d.exported)store.lastBackup=Date.parse(d.exported)||store.lastBackup;
   save();sel.clear();render();alert(`已還原 ${ms.length} 個月份`)};
+
+// ===== 服務日期登記 =====
+const DOPT=[['','—'],['F','全日'],['H','半日'],['G','喘息全'],['g','喘息半']];
+let ddI=-1,ddM={};
+function openDD(i){ddI=i;const r=rows()[i];ddM={...(r.d||{})};
+  $('ddT').textContent=`服務日期｜${r.name||'個案 '+(i+1)}｜${ym(mon)}`;drawDD();$('ddDlg').showModal()}
+function drawDD(){const [y,m]=mon.split('-').map(Number),n=new Date(y,m,0).getDate(),w0=new Date(y,m-1,1).getDay();
+  let h='日一二三四五六'.split('').map(d=>`<div class="wd">${d}</div>`).join('')+'<div></div>'.repeat(w0);
+  for(let d=1;d<=n;d++){const v=ddM[d]||'',st=v.replace('b',''),wd=(w0+d-1)%7;
+    h+=`<div class="dc${wd===0||wd===6?' we':''}${v?' has':''}"><b>${d}</b><select data-day="${d}">${DOPT.map(([k,l])=>`<option value="${k}"${k===st?' selected':''}>${l}</option>`).join('')}</select><label><input type="checkbox" data-bath="${d}"${v.includes('b')?' checked':''}>沐浴</label></div>`}
+  $('ddCal').innerHTML=h;sumDD()}
+function sumDD(){const V=Object.values(ddM),c=ch=>V.filter(v=>v.includes(ch)).length;
+  $('ddSum').textContent=`全日 ${c('F')}　半日 ${c('H')}　沐浴 ${c('b')}　喘息全 ${c('G')}　喘息半 ${c('g')}`}
+$('ddCal').addEventListener('change',e=>{const t=e.target,d=t.dataset.day||t.dataset.bath;if(!d)return;
+  let v=ddM[d]||'';if(t.dataset.day)v=t.value+(v.includes('b')?'b':'');else v=v.replace('b','')+(t.checked?'b':'');
+  if(v)ddM[d]=v;else delete ddM[d];t.closest('.dc').classList.toggle('has',!!v);sumDD()});
+// 全日排班：先清掉原本的全日，再依星期設定（半日、喘息、沐浴保留）
+document.querySelector('.ddtool').addEventListener('click',e=>{const b=e.target.closest('[data-pat]');if(!b)return;
+  const pat=b.dataset.pat,[y,m]=mon.split('-').map(Number),n=new Date(y,m,0).getDate();
+  for(let d=1;d<=n;d++){let v=ddM[d]||'';if(v.includes('F'))v=v.replace('F','');
+    const wd=new Date(y,m-1,d).getDay();if(pat.includes(String(wd))&&!/[HGg]/.test(v))v='F'+v;
+    if(v)ddM[d]=v;else delete ddM[d]}
+  drawDD()});
+$('ddClr').onclick=()=>{if(confirm('清除這個月所有日期？')){ddM={};drawDD()}};
+$('ddX').onclick=$('ddCancel').onclick=()=>$('ddDlg').close();
+$('ddOk').onclick=()=>{const r=rows()[ddI];const had=hasD(r);r.d=Object.keys(ddM).length?{...ddM}:null;
+  if(r.d)applyD(r);else if(had)DK.forEach(k=>r[k]=0);
+  save();$('ddDlg').close();render()};
 
 render();
 </script>
