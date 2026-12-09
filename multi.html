@@ -295,7 +295,7 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
   <span class="sp"></span><span class="hint" id="nCnt"></span><button class="btn p" id="nPrint">列印／存 PDF</button><button class="btn" id="nClose">關閉</button></div>
   <div class="orgf" id="orgF" hidden>
     <label>機構名稱<input data-o="org"></label><label>地址<input data-o="addr"></label><label>電話<input data-o="tel"></label><label>傳真<input data-o="fax"></label>
-    <label>金融機構<input data-o="bname"></label><label>銀行戶名<input data-o="holder"></label><label>匯款帳號<input data-o="acct"></label><label>銀行代號<input data-o="bank"></label>
+    <label>金融機構<input data-o="bname"></label><label>銀行代號<input data-o="bank"></label><label>銀行戶名<input data-o="holder"></label><label>匯款帳號<input data-o="acct"></label>
   </div>
   <div id="nBody"></div></div>
 <div id="rpt" hidden><div class="rbar"><b>中心月結表</b><label class="ck"><input type="checkbox" id="rDet"> 附個案明細</label><span class="sp"></span><button class="btn p" id="rPrint">列印／存 PDF</button><button class="btn" id="rClose">關閉</button></div><div id="rBody"></div></div>
@@ -735,7 +735,7 @@ function notices(){
       ${rowsH}${'<tr><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>'.repeat(blanks)}
       <tr class="sum"><td class="l">合計</td><td></td><td></td><td></td><td>${fmt(x.copay)}</td><td></td><td class="${x.self?'red':''}">${fmt(x.self)}</td><td>${fmt(x.pay)}</td><td></td></tr></table>
       <div class="bt"><div><div class="big">計新台幣：${cnMoney(x.pay)}</div>
-      <div class="ft"><div>金融機構：${esc(o.bname)}<br>銀行戶名：${esc(o.holder)}<br>銀行代號：${esc(o.bank)}<br>匯款帳號：${esc(o.acct)}<br>電話：${esc(o.tel)}　傳真：${esc(o.fax)}<br>地址：${esc(o.addr)}</div>
+      <div class="ft"><div>金融機構：${esc(o.bname)}<br>銀行代號：${esc(o.bank)}<br>銀行戶名：${esc(o.holder)}<br>匯款帳號：${esc(o.acct)}<br>電話：${esc(o.tel)}　傳真：${esc(o.fax)}<br>地址：${esc(o.addr)}</div>
       <div>收據單號：${no}<br>收款方式：${pay==='*'?esc(r.pay||'現金'):pay==='□'?'□現金　□匯款　□其他':''}<br>備註：${note.join('；')}</div></div></div><div class="stamp"><span>機構印信</span></div></div>
       <div class="sg"><span>機構負責人：</span><span>會計：</span><span>業務負責人：</span></div></div>`};
   let h='';for(let k=0;k<list.length;k+=2)h+=`<div class="npage">${one(list[k],k)}${list[k+1]?one(list[k+1],k+1):''}</div>`;

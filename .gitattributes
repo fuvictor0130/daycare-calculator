@@ -1,0 +1,6 @@
+# 統一使用 LF 換行，避免 Windows 上 Git 的 LF/CRLF 轉換提醒
+* text=auto eol=lf
+*.woff2 binary
+*.pdf binary
+*.png binary
+*.jpg binary
