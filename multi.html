@@ -78,6 +78,7 @@ td input[type=number]{width:4.2em}
 td input.w6{width:6.2em}
 td input.w3{width:3.4em}
 td input[type=text]{width:7em;text-align:left}
+td input.idn{width:7.6em;font-variant-numeric:tabular-nums;letter-spacing:.02em}
 .ddb{min-height:30px;padding:2px 8px;border:1px dashed var(--gr);border-radius:6px;background:var(--inp);font-size:13px;white-space:nowrap}
 .ddb.on{border:1px solid var(--em);color:var(--emd);font-weight:700}
 input.fromd{background:light-dark(#e3f4ea,#0f2e20)!important;color:var(--emd);font-weight:700}
@@ -120,6 +121,7 @@ dialog{border:1px solid var(--line);border-radius:12px;padding:0;width:min(980px
 dialog::backdrop{background:rgba(0,0,0,.4)}
 .ddtool,.ddfoot{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 14px}
 .ddtool .sp,.ddfoot .sp{flex:1}
+.ddbath{padding:6px 10px;border:1px solid var(--gr);border-radius:8px;min-height:40px}
 .ddfoot{border-top:1px solid var(--line);position:sticky;bottom:0;background:var(--bg)}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:4px 14px 10px}
 .cal .wd{text-align:center;font-size:12px;color:var(--mut);font-weight:700}
@@ -182,7 +184,7 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 .nt1 .t{text-align:center;font-size:14px;font-weight:700;margin:0;line-height:1.4}
 .nt1 .t span{margin-left:1.2em}
 .nt1 .hd{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;margin:4px 0 3px}
-.nt1 .hd div:nth-child(2){text-align:center}.nt1 .hd div:last-child{text-align:right}
+.nt1 .hd div:nth-child(2){text-align:left}.nt1 .hd div:last-child{text-align:right}
 .nt1 table{width:100%;border-collapse:collapse;table-layout:fixed}
 .nt1 th,.nt1 td{border:1px solid #555;padding:2px 4px;text-align:right;color:#111;background:none;position:static;white-space:normal;word-break:break-all}
 .nt1 th{font-weight:500;text-align:center;font-size:12px}
@@ -262,7 +264,7 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
   <p class="bk" id="bkInfo"></p>
   <div class="kpi" id="kpi"></div>
   <dialog id="ddDlg"><div class="dh"><b id="ddT">服務日期</b><button class="del" id="ddX" aria-label="關閉">×</button></div>
-    <div class="ddtool"><span class="hint">每天選出勤類型，沐浴另外勾選。</span><span class="sp"></span><button class="btn" data-pat="12345">全日-上班日</button><button class="btn" data-pat="135">全日-一三五</button><button class="btn" data-pat="24">全日-二四</button><button class="btn d" id="ddClr">清除全部</button></div>
+    <div class="ddtool"><span class="hint">每天選出勤類型，沐浴另外勾選。快速排班前勾「含沐浴」，排到的全日會一併勾沐浴。</span><span class="sp"></span><label class="ck ddbath"><input type="checkbox" id="ddPatB"> 含沐浴</label><button class="btn" data-pat="12345">全日-上班日</button><button class="btn" data-pat="135">全日-一三五</button><button class="btn" data-pat="24">全日-二四</button><button class="btn d" id="ddClr">清除全部</button></div>
     <div id="ddCal" class="cal"></div>
     <div class="ddfoot"><span id="ddSum"></span><span class="sp"></span><button class="btn" id="ddCancel">取消</button><button class="btn p" id="ddOk">套用</button></div></dialog>
   <dialog id="dlg"><div class="dh"><b>代碼一覽</b><span class="seg"><button id="tM" aria-pressed="true">本月申報</button><button id="tP" aria-pressed="false">代碼價目</button></span><button class="del" id="dx" aria-label="關閉">×</button></div><div id="dbody"></div></dialog>
@@ -274,6 +276,7 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
     <li><b>社區式交通小計</b>＝距離 × 趟數 × 11.5（縣府規定）；小計大於補助時，差額由個案自付；距離是 0 時小計也是 0。</li>
     <li><b>合計</b>＝日照＋沐浴（200／次）＋交通補助。<b>超額自費</b>＝合計 − 上限。</li>
     <li><b>部分負擔</b>＝使用額度 × 比率（一般 16%、中低 5%、低收 0%），四捨五入；喘息同樣按比率；<b>政府補助</b>＝使用額度 − 部分負擔。</li>
+    <li><b>身分證字號</b>：輸入完整號碼後只保留前 6 碼，後 4 碼自動改為 ****（例 A12345****），本機與備份檔都不會存完整號碼。</li>
     <li><b>收款方式</b>：每位個案選現金、匯款或其他，印在費用明細及收據上；「帶入上月名單」會沿用。</li>
     <li><b>評估日</b>：填縣府評估或複評日期。滿 6 個月的當月顯示紅底、下個月滿顯示黃底；「帶入上月名單」與中心月結表也會提醒。</li>
     <li><b>上限（額度累積）</b>：填了評估日，系統會自動累積。評估日起 6 個月內（例 6/15～12/14），本月上限＝期間內各月標準額度合計 − 期間內前幾個月已使用額度；評估當月算一整個月。有累積時以<b>藍底</b>顯示，滑鼠移上去可看累積金額。若期間內缺某月資料（例如那個月沒在本系統結算），會以紅色虛線框提醒，請手動輸入上限（黃底）。期間結束或複評後改填新的評估日即重新計算。</li>
@@ -308,7 +311,7 @@ const CLS={3:'一般 16%',2:'中低 5%',1:'低收 0%'};
 // 部分負擔算法：'total'＝使用額度 × 比率（中心現行做法，115-12-08 決定先採用）；'unit'＝每單位自付額無條件去尾 × 次數（給付辦法附表五）
 const COPAY_MODE='total';
 const TRIP=115,FARE=11.5,BATH=200,GAF=1250,GAH=625;
-const BLANK={d:null,pay:'現金',name:'',eval:'',lv:5,quota:null,cls:3,half:0,full:0,bath:0,dist:0,trips:null,aa:0,gaF:0,gaH:0,resp:null,other:0};
+const BLANK={d:null,pay:'現金',name:'',idn:'',eval:'',lv:5,quota:null,cls:3,half:0,full:0,bath:0,dist:0,trips:null,aa:0,gaF:0,gaH:0,resp:null,other:0};
 const AQ=new WeakMap(),AQI=new WeakMap(); // 自動累積上限（由 computeAQ 依歷史月份計算）
 function calc(r){
   const [pf,ph]=PRICE[r.lv],days=r.half+r.full,pct=PCT[r.cls];
@@ -339,6 +342,7 @@ function calc(r){
 // 欄位：k=輸入欄、o=計算欄；g=群組（沿用收入表）
 const COLS=[
  {g:'個案',k:'name',h:'姓名／代號',t:'text'},
+ {g:'個案',k:'idn',h:'身分證字號',t:'idn'},
  {g:'個案',k:'lv',h:'級數',t:'lv'},
  {g:'個案',k:'eval',h:'評估日',t:'date'},
  {g:'個案',k:'quota',h:'補助上限',auto:r=>AQ.get(r)??QUOTA[r.lv],cls:'w6'},
@@ -418,6 +422,8 @@ function quotaTitle(r){const i=AQI.get(r);if(r.quota!=null)return '已手動輸�
   if(i.miss)return `評估期間 ${i.period}：缺 ${i.miss.join('、')} 的資料，無法自動累積，請手動輸入`;
   return `含累積額度 ${fmt(i.carry)}（評估期間 ${i.period}）`}
 const PAYS=['現金','匯款','其他'];
+// 身分證字號只保存前 6 碼，後 4 碼以 **** 取代
+const maskID=v=>{v=String(v||'').trim().toUpperCase().replace(/\s/g,'');if(!v)return '';return v.length>6?v.slice(0,6)+'****':v};
 // 服務日期
 const DK=['full','half','bath','gaF','gaH'];
 const hasD=r=>r.d&&Object.keys(r.d).length>0;
@@ -428,6 +434,7 @@ function applyD(r){if(!hasD(r)){r.d=null;return}const V=Object.values(r.d),c=ch=
 function inputHTML(c,r,i,card){
   const v=r[c.k];
   if(c.t==='lv')return `<select data-i="${i}" data-k="lv">${[2,3,4,5,6,7,8].map(l=>`<option value="${l}"${l==v?' selected':''}>${l}</option>`).join('')}</select>`;
+  if(c.t==='idn')return `<input type="text" class="idn" data-i="${i}" data-k="idn" value="${esc(v||'')}" placeholder="A123456789" maxlength="10" autocomplete="off" title="輸入後只保留前 6 碼，後 4 碼自動改為 ****，不會儲存完整號碼">`;
   if(c.t==='pay')return `<select data-i="${i}" data-k="pay">${PAYS.map(l=>`<option${l===(v||'現金')?' selected':''}>${l}</option>`).join('')}</select>`;
   if(c.t==='cls')return `<select data-i="${i}" data-k="cls">${[3,2,1].map(l=>`<option value="${l}"${l==v?' selected':''}>${CLS[l]}</option>`).join('')}</select>`;
   if(c.t==='dates'){const n=dCount(r);return `<button class="ddb${n?' on':''}" data-dd="${i}" title="點選逐日登記全日／半日／沐浴／喘息">${n?`已登 ${n} 天`:'登記日期'}</button>`}
@@ -493,11 +500,13 @@ $('view').addEventListener('input',e=>{const t=e.target,i=+t.dataset.i,k=t.datas
   if(k==='name'){r.name=t.value;save();computeAQ();refreshQuota(i);refreshRow(i);return}
   else if(k==='eval'){r.eval=t.value;save();computeAQ();const e=evalDue(r);t.className='dt'+(e?' '+e.state:'');t.title=e?'滿 6 個月：'+ymd(e.due):'';refreshQuota(i);refreshRow(i);return}
   else if(k==='pay'){r.pay=t.value;save();return}
+  else if(k==='idn'){return}
   else if(k==='lv'||k==='cls'){const old=r.lv;r[k]=+t.value;
     if(k==='lv'&&r.resp!=null&&RESP(old)!==RESP(r.lv))alert(`級數從 ${old} 改為 ${r.lv}，喘息年度額度不同（${fmt(RESP(old))} → ${fmt(RESP(r.lv))}），請確認「喘息剩餘額度」。`);
     save();render();return}
   else{const c=COLS.find(c=>c.k===k);r[k]=t.value===''?(c.auto?null:0):Math.max(0,+t.value||0)}
   save();refreshRow(i)});
+$('view').addEventListener('change',e=>{const t=e.target;if(t.dataset.k!=='idn')return;const r=rows()[+t.dataset.i];r.idn=maskID(t.value);t.value=r.idn;save()});
 $('view').addEventListener('click',e=>{const dd=e.target.closest('[data-dd]');if(dd){openDD(+dd.dataset.dd);return}
   const d=e.target.closest('[data-del]');if(!d)return;const i=+d.dataset.del,r=rows()[i];
   if(confirm(`刪除第 ${i+1} 列${r.name?'（'+r.name+'）':''}？`)){rows().splice(i,1);save();render()}});
@@ -508,7 +517,7 @@ $('copyPrev').onclick=()=>{const p=store.months[prevMon(mon)];if(!p||!p.length){
   store.months[mon]=p.map(r=>{const x=calc({...BLANK,...r});
     // 喘息為年度額度：1 月恢復全年額度，其他月份＝上月剩餘 − 上月使用
     let resp=jan?null:Math.max(0,x.respLeft-x.respUsed);if(resp===RESP(r.lv))resp=null;
-    return {...BLANK,name:r.name,pay:r.pay||'現金',eval:r.eval||'',lv:r.lv,cls:r.cls,quota:null,dist:r.dist,resp}});
+    return {...BLANK,name:r.name,idn:maskID(r.idn),pay:r.pay||'現金',eval:r.eval||'',lv:r.lv,cls:r.cls,quota:null,dist:r.dist,resp}});
   save();render();
   const due=rows().map((r,i)=>[r,evalDue(r),i]).filter(([,e])=>e&&e.state!=='ok');
   if(due.length)alert(`評估日已滿或將滿 6 個月：\n${due.map(([r,e,i])=>`${r.name||'個案 '+(i+1)}：${ymd(e.due)}（${e.label}）`).join('\n')}\n\n補助上限請依實際核定調整。`)};
@@ -540,6 +549,7 @@ $('impF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)r
   const idx=Object.fromEntries(L[0].map((h,j)=>[h.trim(),j]));
   const out=L.slice(1).filter(l=>l.some(v=>v.trim())).map(l=>{const r={...BLANK};for(const c of COLS){if(!c.k)continue;const j=idx[head(c)]??idx[head(c).replace('社區式交通','社區式交通 BD03')]??idx[head(c).replace('社區式交通','交通')];if(j==null)continue;const v=(l[j]??'').trim();
     if(c.k==='d'){const m={};for(const [,k,f] of v.matchAll(/(\d+)([FHGgb]+)/g))m[+k]=f;r.d=Object.keys(m).length?m:null}
+    else if(c.k==='idn')r.idn=maskID(v);
     else if(c.k==='pay')r.pay=PAYS.includes(v)?v:'現金';
     else if(c.k==='name')r.name=v;else if(c.k==='eval')r.eval=/^\d{4}-\d{2}-\d{2}$/.test(v)?v:'';else if(c.k==='cls')r.cls=+(Object.keys(CLS).find(k=>CLS[k]===v||v.includes(CLS[k].split(' ')[0]))||3);
     else if(c.k==='lv')r.lv=Math.min(8,Math.max(2,+v||5));else r[c.k]=v===''?(c.auto?null:0):+v.replace(/,/g,'')||0}
@@ -719,14 +729,14 @@ function notices(){
     const blanks=Math.max(0,5-L.length);
     return `<div class="nt1">
       <p class="t">${esc(o.org)}<span>${y-1911} 年 ${m} 月</span><span>${esc(title)}</span></p>
-      <div class="hd"><div>個案：${esc(r.name||'個案 '+(i+1))}<br>長照等級：${r.lv} 級</div><div>身分別：${CLS[r.cls].split(' ')[0]}</div><div>部分負擔比率：${pct}%</div></div>
+      <div class="hd"><div>個案：${esc(r.name||'個案 '+(i+1))}<br>長照等級：${r.lv} 級</div><div>身分證字號：${esc(maskID(r.idn))}<br>身分別：${CLS[r.cls].split(' ')[0]}</div><div>部分負擔比率：${pct}%</div></div>
       <table><colgroup><col style="width:23%"><col style="width:6.5%"><col style="width:6%"><col style="width:5.5%"><col style="width:8%"><col style="width:5.5%"><col style="width:8%"><col style="width:8.5%"><col></colgroup>
       <tr><th>服務項目</th><th>單價</th><th>部分<br>負擔</th><th>使用<br>次數</th><th>部分負<br>擔小計</th><th>自費<br>次數</th><th>自費<br>小計</th><th>合計</th><th>服務日期</th></tr>
       ${rowsH}${'<tr><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>'.repeat(blanks)}
       <tr class="sum"><td class="l">合計</td><td></td><td></td><td></td><td>${fmt(x.copay)}</td><td></td><td class="${x.self?'red':''}">${fmt(x.self)}</td><td>${fmt(x.pay)}</td><td></td></tr></table>
       <div class="bt"><div><div class="big">計新台幣：${cnMoney(x.pay)}</div>
-      <div class="ft"><div>金融機構：${esc(o.bname)}<br>銀行戶名：${esc(o.holder)}<br>銀行代號：${esc(o.bank)}<br>匯款帳號：${esc(o.acct)}<br>電話：${esc(o.tel)}　傳真：${esc(o.fax)}<br>住址：${esc(o.addr)}</div>
-      <div>收據單號：${no}<br>收款方式：${pay==='*'?esc(r.pay||'現金'):pay==='□'?'□現金　□匯款　□其他':''}<br>備註：${note.join('；')}</div></div></div><div class="stamp"><span>官章</span></div></div>
+      <div class="ft"><div>金融機構：${esc(o.bname)}<br>銀行戶名：${esc(o.holder)}<br>銀行代號：${esc(o.bank)}<br>匯款帳號：${esc(o.acct)}<br>電話：${esc(o.tel)}　傳真：${esc(o.fax)}<br>地址：${esc(o.addr)}</div>
+      <div>收據單號：${no}<br>收款方式：${pay==='*'?esc(r.pay||'現金'):pay==='□'?'□現金　□匯款　□其他':''}<br>備註：${note.join('；')}</div></div></div><div class="stamp"><span>機構印信</span></div></div>
       <div class="sg"><span>機構負責人：</span><span>會計：</span><span>業務負責人：</span></div></div>`};
   let h='';for(let k=0;k<list.length;k+=2)h+=`<div class="npage">${one(list[k],k)}${list[k+1]?one(list[k+1],k+1):''}</div>`;
   $('nBody').innerHTML=h||'<p class="empty">沒有需要開立的個案（民眾負擔為 0）。</p>';
@@ -788,8 +798,11 @@ $('ddCal').addEventListener('change',e=>{const t=e.target,d=t.dataset.day||t.dat
 // 全日排班：先清掉原本的全日，再依星期設定（半日、喘息、沐浴保留）
 document.querySelector('.ddtool').addEventListener('click',e=>{const b=e.target.closest('[data-pat]');if(!b)return;
   const pat=b.dataset.pat,[y,m]=mon.split('-').map(Number),n=new Date(y,m,0).getDate();
-  for(let d=1;d<=n;d++){let v=ddM[d]||'';if(v.includes('F'))v=v.replace('F','');
-    const wd=new Date(y,m-1,d).getDay();if(pat.includes(String(wd))&&!/[HGg]/.test(v))v='F'+v;
+  const wb=$('ddPatB').checked;
+  for(let d=1;d<=n;d++){let v=ddM[d]||'';
+    // 只重排「全日」的日子：清掉原本的全日（連同其沐浴）；半日、喘息及其沐浴保留
+    if(!/[HGg]/.test(v))v='';
+    const wd=new Date(y,m-1,d).getDay();if(pat.includes(String(wd))&&!v)v='F'+(wb?'b':'');
     if(v)ddM[d]=v;else delete ddM[d]}
   drawDD()});
 $('ddClr').onclick=()=>{if(confirm('清除這個月所有日期？')){ddM={};drawDD()}};
