@@ -121,7 +121,11 @@ dialog{border:1px solid var(--line);border-radius:12px;padding:0;width:min(980px
 dialog::backdrop{background:rgba(0,0,0,.4)}
 .ddtool,.ddfoot{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 14px}
 .ddtool .sp,.ddfoot .sp{flex:1}
-.ddbath{padding:6px 10px;border:1px solid var(--gr);border-radius:8px;min-height:40px}
+.tgg{display:inline-flex;border:1px solid var(--gr);border-radius:8px;overflow:hidden}
+.tg{padding:6px 10px;min-height:40px;border-right:1px solid var(--gr);background:var(--bg)}
+.tg:last-child{border-right:0}
+.tg:has(input:checked){background:light-dark(#e3f4ea,#0f2e20);color:var(--emd);font-weight:700}
+.tg:has(input:disabled){opacity:.4}
 .ddfoot{border-top:1px solid var(--line);position:sticky;bottom:0;background:var(--bg)}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:4px 14px 10px}
 .cal .wd{text-align:center;font-size:12px;color:var(--mut);font-weight:700}
@@ -129,8 +133,10 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 .cal .dc.we{background:light-dark(#fafafa,#0b1a13);opacity:.85}
 .cal .dc.has{border-color:var(--em);background:light-dark(#e3f4ea,#0f2e20)}
 .cal .dc b{font-size:14px}
+.cal .dc b small{font-size:11px;color:var(--emd);font-weight:700}
 .cal select{width:100%;min-height:30px;font-size:13px;border:1px solid var(--gr);border-radius:4px;background:var(--bg)}
 .cal label{display:flex;gap:3px;align-items:center;cursor:pointer}
+.cal label:has(input:disabled){opacity:.4;cursor:default}
 .dh{position:sticky;top:0;display:flex;gap:12px;align-items:center;padding:10px 14px;background:var(--hd);border-bottom:1px solid var(--line);z-index:2}
 .dh b{font-size:18px;flex:1}
 #dbody{padding:12px 14px}
@@ -264,15 +270,19 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
   <p class="bk" id="bkInfo"></p>
   <div class="kpi" id="kpi"></div>
   <dialog id="ddDlg"><div class="dh"><b id="ddT">服務日期</b><button class="del" id="ddX" aria-label="關閉">×</button></div>
-    <div class="ddtool"><span class="hint">每天選出勤類型，沐浴另外勾選。快速排班前勾「含沐浴」，排到的全日會一併勾沐浴。</span><span class="sp"></span><label class="ck ddbath"><input type="checkbox" id="ddPatB"> 含沐浴</label><button class="btn" data-pat="12345">全日-上班日</button><button class="btn" data-pat="135">全日-一三五</button><button class="btn" data-pat="24">全日-二四</button><button class="btn d" id="ddClr">清除全部</button></div>
+    <div class="ddtool"><span class="hint">由左至右選擇：天數 → 日照服務 → 沐浴、交通，再按「排入月曆」；全部排好後按右下角「套用」。</span><span class="sp"></span>
+      <span class="tgg"><label class="ck tg"><input type="checkbox" data-g="pd" value="12345">一到五</label><label class="ck tg"><input type="checkbox" data-g="pd" value="135">一三五</label><label class="ck tg"><input type="checkbox" data-g="pd" value="24">二四</label></span>
+      <span class="tgg"><label class="ck tg"><input type="checkbox" data-g="ps" value="F">全日</label><label class="ck tg"><input type="checkbox" data-g="ps" value="H">半日</label></span>
+      <span class="tgg"><label class="ck tg"><input type="checkbox" id="ddPatB">沐浴</label><label class="ck tg"><input type="checkbox" id="ddPatT">交通</label></span>
+      <button class="btn p" id="ddApply">排入月曆</button><button class="btn d" id="ddClr">清除全部</button></div>
     <div id="ddCal" class="cal"></div>
     <div class="ddfoot"><span id="ddSum"></span><span class="sp"></span><button class="btn" id="ddCancel">取消</button><button class="btn p" id="ddOk">套用</button></div></dialog>
   <dialog id="dlg"><div class="dh"><b>代碼一覽</b><span class="seg"><button id="tM" aria-pressed="true">本月申報</button><button id="tP" aria-pressed="false">代碼價目</button></span><button class="del" id="dx" aria-label="關閉">×</button></div><div id="dbody"></div></dialog>
   <div id="view"></div>
 
   <details class="notes" open><summary>計算規則</summary><ul>
-    <li><b>社區式交通補助（BD03）</b>＝趟數 × 115，計入照顧額度；最多補助「來日照天數 × 2」趟，超過的趟數（例如到社區關懷據點）不補助。</li>
-    <li><b>趟數</b>預設＝來日照天數 × 2，可自行修改（例如家屬自行接送時填實際趟數），補助、小計、自付會跟著變。</li>
+    <li><b>社區式交通補助（BD03）</b>＝趟數 × 115，計入照顧額度；每一趟都以 BD03 申報，包含只搭交通、沒有來日照的日子（僅交通）。</li>
+    <li><b>趟數</b>：有登記服務日期時＝勾「交通」的日子 × 2（含僅交通）；沒登記日期時預設＝來日照天數 × 2。可自行修改（例如家屬自行接送、只搭交通的個案直接填實際趟數），補助、小計、自付會跟著變。</li>
     <li><b>社區式交通小計</b>＝距離 × 趟數 × 11.5（縣府規定）；小計大於補助時，差額由個案自付；距離是 0 時小計也是 0。</li>
     <li><b>合計</b>＝日照＋沐浴（200／次）＋交通補助。<b>超額自費</b>＝合計 − 上限。</li>
     <li><b>部分負擔</b>＝使用額度 × 比率（一般 16%、中低 5%、低收 0%），四捨五入；喘息同樣按比率；<b>政府補助</b>＝使用額度 − 部分負擔。</li>
@@ -311,14 +321,15 @@ const CLS={3:'一般 16%',2:'中低 5%',1:'低收 0%'};
 // 部分負擔算法：'total'＝使用額度 × 比率（中心現行做法，115-12-08 決定先採用）；'unit'＝每單位自付額無條件去尾 × 次數（給付辦法附表五）
 const COPAY_MODE='total';
 const TRIP=115,FARE=11.5,BATH=200,GAF=1250,GAH=625;
-const BLANK={d:null,pay:'現金',name:'',idn:'',eval:'',lv:5,quota:null,cls:3,half:0,full:0,bath:0,dist:0,trips:null,aa:0,gaF:0,gaH:0,resp:null,other:0};
+const BLANK={d:null,pay:'現金',name:'',idn:'',eval:'',lv:5,quota:null,cls:3,half:0,full:0,bath:0,tonly:0,dist:0,trips:null,aa:0,gaF:0,gaH:0,resp:null,other:0};
 const AQ=new WeakMap(),AQI=new WeakMap(); // 自動累積上限（由 computeAQ 依歷史月份計算）
 function calc(r){
   const [pf,ph]=PRICE[r.lv],days=r.half+r.full,pct=PCT[r.cls];
   const quota=r.quota??AQ.get(r)??QUOTA[r.lv];
-  const trips=r.trips??days*2;
+  const tdays=r.tonly||0,cap=(days+tdays)*2; // 可補助趟數：(日照天數＋僅交通天數)×2
+  const trips=r.trips??(r.dv===2?(r.trd||0)*2:cap);
   const dayAmt=r.half*ph+r.full*pf,bathAmt=r.bath*BATH;
-  const sub=Math.min(trips,days*2)*TRIP;
+  const sub=trips*TRIP; // 每一趟都以 BD03 申報（含僅交通）
   const fare=Math.round(r.dist*trips*FARE);
   const trSelf=Math.max(0,fare-sub);
   const aa=r.aa;
@@ -335,7 +346,7 @@ function calc(r){
   const copay=COPAY_MODE==='unit'?copayB+copayG:Math.round(used*pct/100)+Math.round(respUsed*pct/100);
   const gov=used+respUsed-copay;
   const self=overSelf+trSelf+respOver+r.other;
-  return {quota,days,trips,dayAmt,bathAmt,fare,sub,trSelf,total,diff,overSelf,respLeft,respUsed,respOver,used:used+respUsed,gov,aa,copay,self,pay:copay+self,grand:used+respUsed+self+aa};
+  return {quota,days,tdays,cap,trips,dayAmt,bathAmt,fare,sub,trSelf,total,diff,rem:Math.max(0,diff),overSelf,respLeft,respUsed,respOver,used:used+respUsed,gov,aa,copay,self,pay:copay+self,grand:used+respUsed+self+aa};
 }
 // ===== CALC-END =====
 
@@ -355,12 +366,12 @@ const COLS=[
  {g:'沐浴',k:'bath',h:'次',cls:'w3'},
  {g:'沐浴',o:'bathAmt',h:'小計'},
  {g:'社區式交通',k:'dist',h:'距離',step:.1},
- {g:'社區式交通',k:'trips',h:'趟',auto:r=>(r.half+r.full)*2,cls:'w3'},
+ {g:'社區式交通',k:'trips',h:'趟',auto:r=>r.dv===2?(r.trd||0)*2:(r.half+r.full+(r.tonly||0))*2,cls:'w3'},
  {g:'社區式交通',o:'fare',h:'小計'},
  {g:'社區式交通',o:'sub',h:'補助'},
  {g:'社區式交通',o:'trSelf',h:'自付',bad:1},
  {g:'額度',o:'total',h:'合計',big:1},
- {g:'額度',o:'diff',h:'超出'},
+ {g:'額度',o:'rem',h:'剩餘額度'},
  {g:'額度',o:'overSelf',h:'超額自費',bad:1},
  {g:'喘息',k:'gaF',h:'全日',cls:'w3'},
  {g:'喘息',k:'gaH',h:'半日',cls:'w3'},
@@ -386,6 +397,8 @@ const prevMon=m=>{let [y,mm]=m.split('-').map(Number);mm--;if(!mm){mm=12;y--}ret
 
 let store={months:{},view:null};
 try{store={...store,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
+// 舊資料補上後來新增的欄位，避免合計出現「非數值」
+for(const m in store.months)store.months[m]=store.months[m].map(r=>{const o={...BLANK,...r};for(const k of NUMK)if(o[k]!=null&&typeof o[k]!=='number')o[k]=+o[k]||0;for(const k of ['half','full','bath','tonly','dist','aa','gaF','gaH','other'])if(o[k]==null)o[k]=0;return o});
 let mon=thisMon();
 let view=store.view||(matchMedia('(max-width:860px)').matches?'card':'table');
 const rows=()=>store.months[mon]||(store.months[mon]=[]);
@@ -425,12 +438,13 @@ const PAYS=['現金','匯款','其他'];
 // 身分證字號只保存前 6 碼，後 4 碼以 **** 取代
 const maskID=v=>{v=String(v||'').trim().toUpperCase().replace(/\s/g,'');if(!v)return '';return v.length>6?v.slice(0,6)+'****':v};
 // 服務日期
-const DK=['full','half','bath','gaF','gaH'];
+const DK=['full','half','bath','gaF','gaH','tonly'];
 const hasD=r=>r.d&&Object.keys(r.d).length>0;
-const dCount=r=>hasD(r)?Object.values(r.d).filter(v=>/[FHGg]/.test(v)).length:0;
+const dCount=r=>hasD(r)?Object.values(r.d).filter(v=>/[FHGgT]/.test(v)).length:0;
 const dList=(r,re)=>hasD(r)?Object.keys(r.d).map(Number).sort((a,b)=>a-b).filter(k=>re.test(r.d[k])).map(k=>String(k).padStart(2,'0')).join(', '):'';
 function applyD(r){if(!hasD(r)){r.d=null;return}const V=Object.values(r.d),c=ch=>V.filter(v=>v.includes(ch)).length;
-  r.full=c('F');r.half=c('H');r.gaF=c('G');r.gaH=c('g');r.bath=c('b')}
+  r.full=c('F');r.half=c('H');r.tonly=c('T');r.gaF=c('G');r.gaH=c('g');r.bath=c('b');
+  r.dv=2;r.trd=V.filter(v=>/T/.test(v)||(/[FH]/.test(v)&&v.includes('t'))).length}
 function inputHTML(c,r,i,card){
   const v=r[c.k];
   if(c.t==='lv')return `<select data-i="${i}" data-k="lv">${[2,3,4,5,6,7,8].map(l=>`<option value="${l}"${l==v?' selected':''}>${l}</option>`).join('')}</select>`;
@@ -486,8 +500,8 @@ function refreshRow(i){
 function totals(){
   const R=rows(),X=R.map(calc);
   document.querySelectorAll('[data-t]').forEach(td=>{const k=td.dataset.t,c=COLS.find(c=>(c.k||c.o)===k);
-    if(c.t||k==='quota'||k==='resp'||k==='dist'||k==='diff'){td.textContent='';return}
-    const s=c.o?X.reduce((a,x)=>a+x[k],0):R.reduce((a,r,i)=>a+(k==='trips'?X[i].trips:k==='aa'?X[i].aa:r[k]),0);td.textContent=fmt(s)});
+    if(c.t||k==='quota'||k==='resp'||k==='dist'||k==='rem'){td.textContent='';return}
+    const s=c.o?X.reduce((a,x)=>a+x[k],0):R.reduce((a,r,i)=>a+(k==='trips'?X[i].trips:k==='aa'?X[i].aa:(+r[k]||0)),0);td.textContent=fmt(s)});
 }
 function kpi(){
   const X=rows().map(calc),S=k=>X.reduce((a,x)=>a+x[k],0),n=X.filter(x=>x.overSelf>0).length;
@@ -548,7 +562,7 @@ $('impF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)r
   const txt=(await f.text()).replace(/^﻿/,''),L=parseCSV(txt);if(L.length<2){alert('檔案沒有資料');return}
   const idx=Object.fromEntries(L[0].map((h,j)=>[h.trim(),j]));
   const out=L.slice(1).filter(l=>l.some(v=>v.trim())).map(l=>{const r={...BLANK};for(const c of COLS){if(!c.k)continue;const j=idx[head(c)]??idx[head(c).replace('社區式交通','社區式交通 BD03')]??idx[head(c).replace('社區式交通','交通')];if(j==null)continue;const v=(l[j]??'').trim();
-    if(c.k==='d'){const m={};for(const [,k,f] of v.matchAll(/(\d+)([FHGgb]+)/g))m[+k]=f;r.d=Object.keys(m).length?m:null}
+    if(c.k==='d'){const m={};for(const [,k,f] of v.matchAll(/(\d+)([FHGgbtT]+)/g))m[+k]=f;r.d=Object.keys(m).length?m:null}
     else if(c.k==='idn')r.idn=maskID(v);
     else if(c.k==='pay')r.pay=PAYS.includes(v)?v:'現金';
     else if(c.k==='name')r.name=v;else if(c.k==='eval')r.eval=/^\d{4}-\d{2}-\d{2}$/.test(v)?v:'';else if(c.k==='cls')r.cls=+(Object.keys(CLS).find(k=>CLS[k]===v||v.includes(CLS[k].split(' ')[0]))||3);
@@ -590,7 +604,7 @@ function dlg(){
     if(aa)h+=`<p class="hint">另有 AA 加給 ${fmt(aa)} 元（直接撥給單位）。</p>`;
     h+=`<h3>每位個案</h3><table><thead><tr><th>No</th><th class="l">姓名／代號</th><th class="l">代碼 × 數量</th><th>金額</th><th>AA加給</th></tr></thead><tbody>`;
     R.forEach((r,i)=>{const L=codeLines(r);h+=`<tr><td class="num">${i+1}</td><td class="l">${esc(r.name||'個案 '+(i+1))}</td><td class="l">${L.map(([c,,p,q])=>`${c}×${q}`).join('、')||'—'}</td><td class="num">${fmt(L.reduce((s,[,,p,q])=>s+p*q,0))}</td><td class="num">${r.aa?fmt(r.aa):''}</td></tr>`});
-    h+='</tbody></table><p class="hint">數量為服務實際使用量；超過額度的部分仍列出，申報時請依額度內數量。BD03 數量＝補助趟數（實際趟數，最多來日照天數 × 2）。</p>';
+    h+='</tbody></table><p class="hint">數量為服務實際使用量；超過額度的部分仍列出，申報時請依額度內數量。BD03 數量＝趟數。</p>';
   }else{
     const row=(c,n,p,unit)=>`<tr><td>${c}</td><td class="l">${n}</td><td class="num">${fmt(p)}${unit}</td><td class="num">${uc(p,16)}</td><td class="num">${uc(p,5)}</td></tr>`;
     h+=`<h3>照顧及專業服務（扣每月額度）</h3><table><thead><tr><th>代碼</th><th class="l">服務項目</th><th>支付金額</th><th>單次自付（一般 16%）</th><th>單次自付（中低 5%）</th></tr></thead><tbody>`;
@@ -639,7 +653,7 @@ function report(){
   const nmOf=(r,i)=>esc(r.name||'個案 '+(i+1));
   const overL=cur.R.map((r,i)=>[r,cur.X[i],i]).filter(([,x])=>x.overSelf>0);
   const quotaL=cur.R.map((r,i)=>[r,cur.X[i],i]).filter(([r,x])=>x.quota!==QUOTA[r.lv]);
-  const tripL=cur.R.map((r,i)=>[r,cur.X[i],i]).filter(([r,x])=>x.trips>0&&x.trips<x.days*2);
+  const tripL=cur.R.map((r,i)=>[r,cur.X[i],i]).filter(([r,x])=>x.trips>0&&x.trips<x.cap);
   const evalL=cur.R.map((r,i)=>[r,evalDue(r),i]).filter(([,e])=>e&&e.state!=='ok'),noEval=cur.R.filter(r=>!r.eval).length;
   const li=(L,f)=>L.length?L.map(f).join('、'):'<span class="na">無</span>';
 
@@ -671,7 +685,7 @@ function report(){
   <tr><th class="l" style="width:7.5em">超額個案（${overL.length}）</th><td class="l">${li(overL,([r,x,i])=>`${nmOf(r,i)} <span class="red">${fmt(x.overSelf)}</span>`)}</td></tr>
   <tr><th class="l">額度累積／調整（${quotaL.length}）</th><td class="l">${li(quotaL,([r,x,i])=>`${nmOf(r,i)} ${fmt(x.quota)}（標準 ${fmt(QUOTA[r.lv])}${r.quota!=null?'，手動':'，自動累積'}）`)}${cur.R.filter(r=>r.quota==null&&AQI.get(r)?.miss).length?`<br><span class="red">${cur.R.filter(r=>r.quota==null&&AQI.get(r)?.miss).map(r=>esc(r.name)).join('、')}：缺前幾月資料，無法自動累積</span>`:''}</td></tr>
   <tr><th class="l">評估滿 6 個月（${evalL.length}）</th><td class="l">${li(evalL,([r,e,i])=>`${nmOf(r,i)} <span class="${e.state==='due'?'red':''}">${ymd(e.due)}（${e.label}）</span>`)}${noEval?`<br><span class="na">${noEval} 人未填評估日</span>`:''}</td></tr>
-  <tr><th class="l">交通少於天數×2（${tripL.length}）</th><td class="l">${li(tripL,([r,x,i])=>`${nmOf(r,i)} ${x.trips}／${x.days*2} 趟`)}</td></tr>
+  <tr><th class="l">交通少於天數×2（${tripL.length}）</th><td class="l">${li(tripL,([r,x,i])=>`${nmOf(r,i)} ${x.trips}／${x.cap} 趟`)}</td></tr>
   </table>
   </div></div>
   <p class="note">部分負擔＝使用額度 × 比率；社區式交通補助＝趟數 × 115（最多來日照天數 × 2 趟），車資＝距離 × 趟數 × 11.5，超過補助部分自付。${pr?'':'上月（'+pm+'）在本機無資料，故不比較。'}</p>
@@ -700,7 +714,7 @@ function cnMoney(n){n=Math.round(n);if(!n)return '零元整';
 // 額度內／自費拆分（扣額度順序：半日 → 接送 → 全日 → 沐浴，與計算一致）
 function noticeLines(r){
   const x=calc(r),pct=PCT[r.cls],[pf,ph]=PRICE[r.lv],tp=x.sub/TRIP;
-  const ad=dList(r,/[FH]/);
+  const ad=r.dv===2?dList(r,/T|[FH].*t/):dList(r,/[FHT]/);
   const items=[{k:'half',n:`日間照顧（半日）－第${r.lv-1}型`,p:ph,q:r.half},{k:'trip',n:'社區式服務交通接送',p:TRIP,q:tp},{k:'full',n:`日間照顧（全日）－第${r.lv-1}型`,p:pf,q:r.full},{k:'bath',n:'社區式協助沐浴',p:BATH,q:r.bath}];
   const alloc=(its,cap)=>{let rem=cap;for(const it of its){it.cov=0;it.c=0;if(!it.q)continue;const n=Math.min(it.q,Math.floor(rem/it.p));it.c=n;it.cov=n*it.p;rem-=n*it.p;
     if(n<it.q&&rem>0){it.cov+=rem;rem=0}}};
@@ -784,31 +798,43 @@ $('rstF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)r
 const DOPT=[['','—'],['F','全日'],['H','半日'],['G','喘息全'],['g','喘息半']];
 let ddI=-1,ddM={};
 function openDD(i){ddI=i;const r=rows()[i];ddM={...(r.d||{})};
+  // 舊資料（沒有逐日交通）：有來日照的日子預設勾交通，除非原本趟數填 0
+  if(hasD(r)&&r.dv!==2&&r.trips!==0)for(const k in ddM)if(/[FH]/.test(ddM[k])&&!ddM[k].includes('t'))ddM[k]+='t';
   $('ddT').textContent=`服務日期｜${r.name||'個案 '+(i+1)}｜${ym(mon)}`;drawDD();$('ddDlg').showModal()}
+const stOf=v=>(v.match(/[FHGgT]/)||[''])[0];
+// 每天：出勤類型＋沐浴＋交通；沒有日照只勾交通＝僅交通
 function drawDD(){const [y,m]=mon.split('-').map(Number),n=new Date(y,m,0).getDate(),w0=new Date(y,m-1,1).getDay();
   let h='日一二三四五六'.split('').map(d=>`<div class="wd">${d}</div>`).join('')+'<div></div>'.repeat(w0);
-  for(let d=1;d<=n;d++){const v=ddM[d]||'',st=v.replace('b',''),wd=(w0+d-1)%7;
-    h+=`<div class="dc${wd===0||wd===6?' we':''}${v?' has':''}"><b>${d}</b><select data-day="${d}">${DOPT.map(([k,l])=>`<option value="${k}"${k===st?' selected':''}>${l}</option>`).join('')}</select><label><input type="checkbox" data-bath="${d}"${v.includes('b')?' checked':''}>沐浴</label></div>`}
+  for(let d=1;d<=n;d++){const v=ddM[d]||'',st0=stOf(v),st=st0==='T'?'':st0,wd=(w0+d-1)%7,canB=!!st,canT=st===''||st==='F'||st==='H';
+    h+=`<div class="dc${wd===0||wd===6?' we':''}${v?' has':''}" data-dc="${d}"><b>${d}${st0==='T'?' <small>僅交通</small>':''}</b><select data-day="${d}">${DOPT.map(([k,l])=>`<option value="${k}"${k===st?' selected':''}>${l}</option>`).join('')}</select>
+      <label><input type="checkbox" data-bath="${d}"${v.includes('b')?' checked':''}${canB?'':' disabled'}>沐浴</label>
+      <label><input type="checkbox" data-tr="${d}"${v.includes('t')||st0==='T'?' checked':''}${canT?'':' disabled'}>交通</label></div>`}
   $('ddCal').innerHTML=h;sumDD()}
-function sumDD(){const V=Object.values(ddM),c=ch=>V.filter(v=>v.includes(ch)).length;
-  $('ddSum').textContent=`全日 ${c('F')}　半日 ${c('H')}　沐浴 ${c('b')}　喘息全 ${c('G')}　喘息半 ${c('g')}`}
-$('ddCal').addEventListener('change',e=>{const t=e.target,d=t.dataset.day||t.dataset.bath;if(!d)return;
-  let v=ddM[d]||'';if(t.dataset.day)v=t.value+(v.includes('b')?'b':'');else v=v.replace('b','')+(t.checked?'b':'');
-  if(v)ddM[d]=v;else delete ddM[d];t.closest('.dc').classList.toggle('has',!!v);sumDD()});
-// 全日排班：先清掉原本的全日，再依星期設定（半日、喘息、沐浴保留）
-document.querySelector('.ddtool').addEventListener('click',e=>{const b=e.target.closest('[data-pat]');if(!b)return;
-  const pat=b.dataset.pat,[y,m]=mon.split('-').map(Number),n=new Date(y,m,0).getDate();
-  const wb=$('ddPatB').checked;
-  for(let d=1;d<=n;d++){let v=ddM[d]||'';
-    // 只重排「全日」的日子：清掉原本的全日（連同其沐浴）；半日、喘息及其沐浴保留
-    if(!/[HGg]/.test(v))v='';
-    const wd=new Date(y,m-1,d).getDay();if(pat.includes(String(wd))&&!v)v='F'+(wb?'b':'');
-    if(v)ddM[d]=v;else delete ddM[d]}
-  drawDD()});
+const cellV=(st,b,t)=>st===''?(t?'T':''):st+(b?'b':'')+((st==='F'||st==='H')&&t?'t':'');
+function sumDD(){const V=Object.values(ddM),c=ch=>V.filter(v=>v.includes(ch)).length,tr=V.filter(v=>v.includes('T')||(/[FH]/.test(v)&&v.includes('t'))).length;
+  $('ddSum').textContent=`全日 ${c('F')}　半日 ${c('H')}　沐浴 ${c('b')}　交通 ${tr} 天（${tr*2} 趟），其中僅交通 ${c('T')}　喘息全 ${c('G')}　喘息半 ${c('g')}`}
+$('ddCal').addEventListener('change',e=>{const cell=e.target.closest('[data-dc]');if(!cell)return;const d=cell.dataset.dc;
+  const st=cell.querySelector('select').value,b=cell.querySelector('[data-bath]'),t=cell.querySelector('[data-tr]');
+  b.disabled=!st;t.disabled=!(st===''||st==='F'||st==='H');if(!st)b.checked=false;if(t.disabled)t.checked=false;
+  const v=cellV(st,b.checked,t.checked);
+  if(v)ddM[d]=v;else delete ddM[d];cell.classList.toggle('has',!!v);
+  cell.querySelector('b').innerHTML=d+(v==='T'?' <small>僅交通</small>':'');sumDD()});
+// 工具列：天數、日照服務各只能選一個
+document.querySelector('.ddtool').addEventListener('change',e=>{const t=e.target,g=t.dataset.g;if(!g||!t.checked)return;
+  document.querySelectorAll(`.ddtool [data-g="${g}"]`).forEach(x=>{if(x!==t)x.checked=false});
+  if(g==='ps')$('ddPatB').disabled=false});
+const pick=g=>document.querySelector(`.ddtool [data-g="${g}"]:checked`)?.value||'';
+$('ddApply').onclick=()=>{const pat=pick('pd'),st=pick('ps'),wb=$('ddPatB').checked,wt=$('ddPatT').checked;
+  if(!pat){alert('請先選天數：一到五、一三五或二四');return}
+  if(!st&&!wt){alert('請選全日、半日，或只勾交通（僅交通）');return}
+  if(!st&&wb){alert('沐浴需搭配全日或半日');return}
+  const [y,m]=mon.split('-').map(Number),n=new Date(y,m,0).getDate();
+  for(let d=1;d<=n;d++){if(!pat.includes(String(new Date(y,m-1,d).getDay())))continue;ddM[d]=cellV(st,wb,wt)}
+  drawDD()};
 $('ddClr').onclick=()=>{if(confirm('清除這個月所有日期？')){ddM={};drawDD()}};
 $('ddX').onclick=$('ddCancel').onclick=()=>$('ddDlg').close();
 $('ddOk').onclick=()=>{const r=rows()[ddI];const had=hasD(r);r.d=Object.keys(ddM).length?{...ddM}:null;
-  if(r.d)applyD(r);else if(had)DK.forEach(k=>r[k]=0);
+  if(r.d)applyD(r);else{if(had)DK.forEach(k=>r[k]=0);delete r.dv;delete r.trd}
   save();$('ddDlg').close();render()};
 
 render();
