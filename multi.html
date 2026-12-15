@@ -281,11 +281,11 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
   <div id="view"></div>
 
   <details class="notes" open><summary>計算規則</summary><ul>
-    <li><b>社區式交通補助（BD03）</b>＝趟數 × 115，計入照顧額度；每一趟都以 BD03 申報，包含只搭交通、沒有來日照的日子（僅交通）。</li>
+    <li><b>社區式交通補助（BD03）</b>＝趟數 × 每趟補助（依距離），計入照顧額度；每一趟都以 BD03 申報，包含只搭交通、沒有來日照的日子（僅交通）。</li>
     <li><b>趟數</b>：有登記服務日期時＝勾「交通」的日子 × 2（含僅交通）；沒登記日期時預設＝來日照天數 × 2。可自行修改（例如家屬自行接送、只搭交通的個案直接填實際趟數），補助、小計、自付會跟著變。</li>
-    <li><b>社區式交通小計</b>＝距離 × 趟數 × 11.5（縣府規定）；小計大於補助時，差額由個案自付；距離是 0 時小計也是 0。</li>
+    <li><b>社區式交通每趟補助</b>：單程未滿 11 公里 115 元；滿 11 公里起每多 1 公里加 15 元（11 公里 130、12 公里 145、13 公里 160、14 公里 175）。整筆都算補助、扣照顧額度，家屬依一般 16%、中低 5% 部分負擔；超出額度才全額自費。</li>
     <li><b>合計</b>＝日照＋沐浴（200／次）＋交通補助。<b>超額自費</b>＝合計 − 上限。</li>
-    <li><b>部分負擔</b>＝使用額度 × 比率（一般 16%、中低 5%、低收 0%），四捨五入；喘息同樣按比率；<b>政府補助</b>＝使用額度 − 部分負擔。</li>
+    <li><b>部分負擔</b>＝每次自付額 × 次數；每次自付額＝單價 × 比率（一般 16%、中低 5%、低收 0%）<b>無條件捨去</b>，例如交通 115 × 16%＝18.4 → 每趟 18。日照、沐浴、交通、喘息都這樣算；跨過額度上限的那一次＝額度內剩餘金額 × 比率捨去。<b>政府補助</b>＝使用額度 − 部分負擔。</li>
     <li><b>身分證字號</b>：輸入完整號碼後只保留前 6 碼，後 4 碼自動改為 ****（例 A12345****），本機與備份檔都不會存完整號碼。</li>
     <li><b>收款方式</b>：每位個案選現金、匯款或其他，印在費用明細及收據上；「帶入上月名單」會沿用。</li>
     <li><b>評估日</b>：填縣府評估或複評日期。滿 6 個月的當月顯示紅底、下個月滿顯示黃底；「帶入上月名單」與中心月結表也會提醒。</li>
@@ -319,8 +319,8 @@ const PRICE={2:[675,340],3:[840,420],4:[920,460],5:[1045,525],6:[1130,565],7:[12
 const PCT={3:16,2:5,1:0};
 const CLS={3:'一般 16%',2:'中低 5%',1:'低收 0%'};
 // 部分負擔算法：'total'＝使用額度 × 比率（中心現行做法，115-12-08 決定先採用）；'unit'＝每單位自付額無條件去尾 × 次數（給付辦法附表五）
-const COPAY_MODE='total';
-const TRIP=115,FARE=11.5,BATH=200,GAF=1250,GAH=625;
+const COPAY_MODE='unit';   // 2026-12-15 改為每次自付額無條件捨去 × 次數（日照、沐浴、交通、喘息）
+const TRIP=115,FREE_KM=10,PER_KM=15,BATH=200,GAF=1250,GAH=625; // 交通每趟補助：未滿 11 公里 115；滿 11 公里起每多 1 公里加 15（全部算補助）
 const BLANK={d:null,pay:'現金',name:'',idn:'',eval:'',lv:5,quota:null,cls:3,half:0,full:0,bath:0,tonly:0,dist:0,trips:null,aa:0,gaF:0,gaH:0,resp:null,other:0};
 const AQ=new WeakMap(),AQI=new WeakMap(); // 自動累積上限（由 computeAQ 依歷史月份計算）
 function calc(r){
@@ -329,24 +329,30 @@ function calc(r){
   const tdays=r.tonly||0,cap=(days+tdays)*2; // 可補助趟數：(日照天數＋僅交通天數)×2
   const trips=r.trips??(r.dv===2?(r.trd||0)*2:cap);
   const dayAmt=r.half*ph+r.full*pf,bathAmt=r.bath*BATH;
-  const sub=trips*TRIP; // 每一趟都以 BD03 申報（含僅交通）
-  const fare=Math.round(r.dist*trips*FARE);
+  // 每趟補助：未滿 11 公里 115；滿 11 公里起每多 1 公里加 15（11 公里 130、12 公里 145、13 公里 160），全部算補助、扣額度
+  const over1=Math.floor((Number(r.dist)||0)-FREE_KM),tripP=TRIP+(over1>=1?over1*PER_KM:0);
+  const sub=trips*tripP; // 每一趟都以 BD03 申報（含僅交通）
+  const fare=sub;   // 加給已算進補助，交通不另收自費
   const trSelf=Math.max(0,fare-sub);
   const aa=r.aa;
   const total=dayAmt+bathAmt+sub;
   const diff=quota-total,overSelf=Math.max(0,-diff),used=Math.min(total,quota);
   // 部分負擔：每單位自付額無條件去尾 × 次數；額度內的金額都要部分負擔，跨過上限的那一單位就額度內剩餘金額 × 比率去尾
   const co=(items,cap)=>{let rem=cap,c=0,u=0;for(const [price,qty] of items){if(!qty)continue;const n=Math.min(qty,Math.floor(rem/price));
-    c+=n*Math.floor(price*pct/100);rem-=n*price;u+=n*price;if(n<qty){if(rem>0){c+=Math.floor(rem*pct/100);u+=rem;rem=0}break}}return [c,u]};
+    c+=n*Math.floor(price*pct/100+1e-9);rem-=n*price;u+=n*price;if(n<qty){if(rem>0){c+=Math.floor(rem*pct/100+1e-9);u+=rem;rem=0}break}}return [c,u]};
   // 扣額度順序同單人版：半日 → 接送 → 全日 → 沐浴
-  const [copayB]=co([[ph,r.half],[TRIP,sub/TRIP],[pf,r.full],[BATH,r.bath]],quota);
+  const [copayB]=co([[ph,r.half],[tripP,trips],[pf,r.full],[BATH,r.bath]],quota);
   const respLeft=r.resp??RESP(r.lv);
   const [copayG,respUsed]=co([[GAH,r.gaH],[GAF,r.gaF]],respLeft);
   const respOver=r.gaF*GAF+r.gaH*GAH-respUsed;
-  const copay=COPAY_MODE==='unit'?copayB+copayG:Math.round(used*pct/100)+Math.round(respUsed*pct/100);
+  // （舊的 total 模式用）交通每趟四捨五入、其他整筆四捨五入；現行為 unit 模式
+  // 額度內的交通趟數依扣抵順序（半日 → 接送）計算
+  const remH=Math.max(0,quota-Math.min(r.half*ph,quota)),nTr=Math.min(trips,Math.floor(remH/tripP)),trPart=nTr<trips?Math.max(0,remH-nTr*tripP):0;
+  const trAmt=Math.min(used,nTr*tripP+trPart),trCo=nTr*Math.round(tripP*pct/100)+Math.round(trPart*pct/100);
+  const copay=COPAY_MODE==='unit'?copayB+copayG:trCo+Math.round(Math.max(0,used-trAmt)*pct/100)+Math.round(respUsed*pct/100);
   const gov=used+respUsed-copay;
   const self=overSelf+trSelf+respOver+r.other;
-  return {quota,days,tdays,cap,trips,dayAmt,bathAmt,fare,sub,trSelf,total,diff,rem:Math.max(0,diff),overSelf,respLeft,respUsed,respOver,used:used+respUsed,gov,aa,copay,self,pay:copay+self,grand:used+respUsed+self+aa};
+  return {quota,days,tdays,cap,trips,tripP,dayAmt,bathAmt,fare,sub,trSelf,total,diff,rem:Math.max(0,diff),overSelf,respLeft,respUsed,respOver,used:used+respUsed,gov,aa,copay,self,pay:copay+self,grand:used+respUsed+self+aa};
 }
 // ===== CALC-END =====
 
@@ -586,7 +592,7 @@ function codeLines(r){const x=calc(r),L=[];
   if(r.full)L.push([code(r.lv,0),`日間照顧（全日）第 ${r.lv} 級`,PRICE[r.lv][0],r.full]);
   if(r.half)L.push([code(r.lv,1),`日間照顧（半日）第 ${r.lv} 級`,PRICE[r.lv][1],r.half]);
   if(r.bath)L.push(['BD01','社區式協助沐浴',BATH,r.bath]);
-  if(x.sub)L.push(['BD03','社區式服務交通接送',TRIP,x.sub/TRIP]);
+  if(x.sub)L.push([x.tripP===TRIP?'BD03':'BD03@'+x.tripP,'社區式服務交通接送'+(x.tripP===TRIP?'':`（每趟 ${x.tripP}）`),x.tripP,x.trips]);
   if(r.gaF)L.push(['GA03','日間照顧中心喘息服務（全日）',GAF,r.gaF]);
   if(r.gaH)L.push(['GA04','日間照顧中心喘息服務（半日）',GAH,r.gaH]);
   return L}
@@ -600,10 +606,10 @@ function dlg(){
     const aa=R.reduce((s,r)=>s+r.aa,0);
     const keys=Object.keys(agg).sort();
     h+=`<h3>${mon} 全中心代碼合計</h3>`;
-    h+=keys.length?`<table><thead><tr><th>代碼</th><th class="l">服務項目</th><th>單價</th><th>人數</th><th>數量</th><th>金額</th></tr></thead><tbody>${keys.map(c=>{const a=agg[c];return `<tr><td>${c}</td><td class="l">${a.n}</td><td class="num">${fmt(a.p)}</td><td class="num">${a.people}</td><td class="num">${fmt(a.q)}</td><td class="num">${fmt(a.p*a.q)}</td></tr>`}).join('')}</tbody><tfoot><tr><td></td><td class="l">合計（未扣超額）</td><td></td><td></td><td></td><td class="num">${fmt(keys.reduce((s,c)=>s+agg[c].p*agg[c].q,0))}</td></tr></tfoot></table>`:'<p class="hint">本月還沒有服務資料。</p>';
+    h+=keys.length?`<table><thead><tr><th>代碼</th><th class="l">服務項目</th><th>單價</th><th>人數</th><th>數量</th><th>金額</th></tr></thead><tbody>${keys.map(c=>{const a=agg[c];return `<tr><td>${c.split('@')[0]}</td><td class="l">${a.n}</td><td class="num">${fmt(a.p)}</td><td class="num">${a.people}</td><td class="num">${fmt(a.q)}</td><td class="num">${fmt(a.p*a.q)}</td></tr>`}).join('')}</tbody><tfoot><tr><td></td><td class="l">合計（未扣超額）</td><td></td><td></td><td></td><td class="num">${fmt(keys.reduce((s,c)=>s+agg[c].p*agg[c].q,0))}</td></tr></tfoot></table>`:'<p class="hint">本月還沒有服務資料。</p>';
     if(aa)h+=`<p class="hint">另有 AA 加給 ${fmt(aa)} 元（直接撥給單位）。</p>`;
     h+=`<h3>每位個案</h3><table><thead><tr><th>No</th><th class="l">姓名／代號</th><th class="l">代碼 × 數量</th><th>金額</th><th>AA加給</th></tr></thead><tbody>`;
-    R.forEach((r,i)=>{const L=codeLines(r);h+=`<tr><td class="num">${i+1}</td><td class="l">${esc(r.name||'個案 '+(i+1))}</td><td class="l">${L.map(([c,,p,q])=>`${c}×${q}`).join('、')||'—'}</td><td class="num">${fmt(L.reduce((s,[,,p,q])=>s+p*q,0))}</td><td class="num">${r.aa?fmt(r.aa):''}</td></tr>`});
+    R.forEach((r,i)=>{const L=codeLines(r);h+=`<tr><td class="num">${i+1}</td><td class="l">${esc(r.name||'個案 '+(i+1))}</td><td class="l">${L.map(([c,,p,q])=>`${c.split('@')[0]}×${q}`).join('、')||'—'}</td><td class="num">${fmt(L.reduce((s,[,,p,q])=>s+p*q,0))}</td><td class="num">${r.aa?fmt(r.aa):''}</td></tr>`});
     h+='</tbody></table><p class="hint">數量為服務實際使用量；超過額度的部分仍列出，申報時請依額度內數量。BD03 數量＝趟數。</p>';
   }else{
     const row=(c,n,p,unit)=>`<tr><td>${c}</td><td class="l">${n}</td><td class="num">${fmt(p)}${unit}</td><td class="num">${uc(p,16)}</td><td class="num">${uc(p,5)}</td></tr>`;
@@ -629,7 +635,7 @@ function monthStats(R){
     gov:S(x=>x.gov),aa:S(x=>x.aa),copay:S(x=>x.copay),
     over:S(x=>x.overSelf),tr:S(x=>x.trSelf),resp:S(x=>x.respOver),other:S((x,r)=>r.other),
     self:S(x=>x.self),pay:S(x=>x.pay),grand:S(x=>x.grand),
-    full:S((x,r)=>r.full),half:S((x,r)=>r.half),bath:S((x,r)=>r.bath),trips:S(x=>x.trips),subT:S(x=>x.sub/TRIP),gaF:S((x,r)=>r.gaF),gaH:S((x,r)=>r.gaH),
+    full:S((x,r)=>r.full),half:S((x,r)=>r.half),bath:S((x,r)=>r.bath),trips:S(x=>x.trips),subT:S(x=>x.trips),gaF:S((x,r)=>r.gaF),gaH:S((x,r)=>r.gaH),
     att:X.filter(x=>x.days>0).length,days:S(x=>x.days)};
 }
 function report(){
@@ -668,7 +674,7 @@ function report(){
   ${line('民眾負擔合計（部分負擔＋自費）','pay')}${line('中心總收入','grand','tot')}
   </table>
   <h3>四、申報代碼彙總</h3>
-  ${ck.length?`<table><tr><th>代碼</th><th class="l">服務項目</th><th>單價</th><th>人數</th><th>數量</th><th>金額</th></tr>${ck.map(c=>{const a=agg[c];return `<tr><td>${c}</td><td class="l">${a.n}</td><td>${fmt(a.p)}</td><td>${a.pp}</td><td>${fmt(a.q)}</td><td>${fmt(a.p*a.q)}</td></tr>`}).join('')}<tr class="tot"><td></td><td class="l">合計（含超額部分）</td><td></td><td></td><td></td><td>${fmt(ck.reduce((s,c)=>s+agg[c].p*agg[c].q,0))}</td></tr></table>`:'<p class="na">本月無服務資料</p>'}
+  ${ck.length?`<table><tr><th>代碼</th><th class="l">服務項目</th><th>單價</th><th>人數</th><th>數量</th><th>金額</th></tr>${ck.map(c=>{const a=agg[c];return `<tr><td>${c.split('@')[0]}</td><td class="l">${a.n}</td><td>${fmt(a.p)}</td><td>${a.pp}</td><td>${fmt(a.q)}</td><td>${fmt(a.p*a.q)}</td></tr>`}).join('')}<tr class="tot"><td></td><td class="l">合計（含超額部分）</td><td></td><td></td><td></td><td>${fmt(ck.reduce((s,c)=>s+agg[c].p*agg[c].q,0))}</td></tr></table>`:'<p class="na">本月無服務資料</p>'}
   </div><div>
   <h3>二、服務人數</h3>
   <table><tr><th class="l">服務總人數</th><td>${cur.n} 人${pr?`（上月 ${pr.n} 人）`:''}</td></tr><tr><th class="l">有來日照人數</th><td>${cur.att} 人</td></tr><tr><th class="l">人員異動</th><td class="l">${move}</td></tr></table>
@@ -713,9 +719,9 @@ function cnMoney(n){n=Math.round(n);if(!n)return '零元整';
   const hi=Math.floor(n/1e4),lo=n%1e4;let o='';if(hi)o+=sec(hi)+'萬';if(lo){if(hi&&lo<1000)o+='零';o+=sec(lo)}return o+'元整'}
 // 額度內／自費拆分（扣額度順序：半日 → 接送 → 全日 → 沐浴，與計算一致）
 function noticeLines(r){
-  const x=calc(r),pct=PCT[r.cls],[pf,ph]=PRICE[r.lv],tp=x.sub/TRIP;
+  const x=calc(r),pct=PCT[r.cls],[pf,ph]=PRICE[r.lv],tp=x.trips;
   const ad=r.dv===2?dList(r,/T|[FH].*t/):dList(r,/[FHT]/);
-  const items=[{k:'half',n:`日間照顧（半日）－第${r.lv-1}型`,p:ph,q:r.half},{k:'trip',n:'社區式服務交通接送',p:TRIP,q:tp},{k:'full',n:`日間照顧（全日）－第${r.lv-1}型`,p:pf,q:r.full},{k:'bath',n:'社區式協助沐浴',p:BATH,q:r.bath}];
+  const items=[{k:'half',n:`日間照顧（半日）－第${r.lv-1}型`,p:ph,q:r.half},{k:'trip',n:'社區式服務交通接送'+(x.tripP===TRIP?'':`（${r.dist} 公里）`),p:x.tripP,q:tp},{k:'full',n:`日間照顧（全日）－第${r.lv-1}型`,p:pf,q:r.full},{k:'bath',n:'社區式協助沐浴',p:BATH,q:r.bath}];
   const alloc=(its,cap)=>{let rem=cap;for(const it of its){it.cov=0;it.c=0;if(!it.q)continue;const n=Math.min(it.q,Math.floor(rem/it.p));it.c=n;it.cov=n*it.p;rem-=n*it.p;
     if(n<it.q&&rem>0){it.cov+=rem;rem=0}}};
   alloc(items,x.quota);
