@@ -287,7 +287,7 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
     <li><b>合計</b>＝日照＋沐浴（200／次）＋交通補助。<b>超額自費</b>＝合計 − 上限。</li>
     <li><b>部分負擔</b>＝每次自付額 × 次數；每次自付額＝單價 × 比率（一般 16%、中低 5%、低收 0%）<b>無條件捨去</b>，例如交通 115 × 16%＝18.4 → 每趟 18。日照、沐浴、交通、喘息都這樣算；跨過額度上限的那一次＝額度內剩餘金額 × 比率捨去。<b>政府補助</b>＝使用額度 − 部分負擔。</li>
     <li><b>身分證字號</b>：輸入完整號碼後只保留前 6 碼，後 4 碼自動改為 ****（例 A12345****），本機與備份檔都不會存完整號碼。</li>
-    <li><b>收款方式</b>：每位個案選現金、匯款或其他，印在費用明細及收據上；「帶入上月名單」會沿用。</li>
+    <li><b>收款方式</b>：每位個案選現金、匯款或其他，印在費用明細單和收據單上；「帶入上月名單」會沿用。</li>
     <li><b>評估日</b>：填縣府評估或複評日期。滿 6 個月的當月顯示紅底、下個月滿顯示黃底；「帶入上月名單」與中心月結表也會提醒。</li>
     <li><b>上限（額度累積）</b>：填了評估日，系統會自動累積。評估日起 6 個月內（例 6/15～12/14），本月上限＝期間內各月標準額度合計 − 期間內前幾個月已使用額度；評估當月算一整個月。有累積時以<b>藍底</b>顯示，滑鼠移上去可看累積金額。若期間內缺某月資料（例如那個月沒在本系統結算），會以紅色虛線框提醒，請手動輸入上限（黃底）。期間結束或複評後改填新的評估日即重新計算。</li>
     <li><b>喘息</b> GA03 全日 1,250、GA04 半日 625，扣喘息剩餘額度（預設第 2–6 級 32,340、第 7–8 級 48,510，可改），超過部分自費。「帶入上月名單」時，剩餘額度會自動扣掉上月使用量，每年 1 月恢復全年額度。</li>
@@ -297,7 +297,7 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
   </ul></details>
 </main>
 <div id="nt" hidden><div class="rbar"><b>費用通知單</b>
-  <label>標題 <select id="nTitle" class="mon"><option>費用明細及收據</option><option>費用通知單</option><option>收據</option></select></label>
+  <label>標題 <select id="nTitle" class="mon" title="費用明細單：收據單號空白；收據單：印收據單號"><option>費用明細單</option><option>收據單</option></select></label>
   <label>開立日期 <input type="date" id="nDate" class="mon"></label>
   <label>收款方式 <select id="nPay" class="mon"><option value="*">依個案設定</option><option value="□">□現金 □匯款 □其他（勾選用）</option><option value="">（空白）</option></select></label>
   <label class="ck" id="nSelW"><input type="checkbox" id="nSel"> 只印勾選的個案</label>
@@ -756,7 +756,7 @@ function notices(){
       <tr class="sum"><td class="l">合計</td><td></td><td></td><td></td><td>${fmt(x.copay)}</td><td></td><td class="${x.self?'red':''}">${fmt(x.self)}</td><td>${fmt(x.pay)}</td><td></td></tr></table>
       <div class="bt"><div><div class="big">計新台幣：${cnMoney(x.pay)}</div>
       <div class="ft"><div>金融機構：${esc(o.bname)}<br>銀行代號：${esc(o.bank)}<br>銀行戶名：${esc(o.holder)}<br>匯款帳號：${esc(o.acct)}<br>電話：${esc(o.tel)}　傳真：${esc(o.fax)}<br>地址：${esc(o.addr)}</div>
-      <div>收據單號：${no}<br>收款方式：${pay==='*'?esc(r.pay||'現金'):pay==='□'?'□現金　□匯款　□其他':''}<br>備註：${note.join('；')}</div></div></div><div class="stamp"><span>機構印信</span></div></div>
+      <div>收據單號：${title==='收據單'?no:''}<br>收款方式：${pay==='*'?esc(r.pay||'現金'):pay==='□'?'□現金　□匯款　□其他':''}<br>備註：${note.join('；')}</div></div></div><div class="stamp"><span>機構印信</span></div></div>
       <div class="sg"><span>機構負責人：</span><span>會計：</span><span>業務負責人：</span></div></div>`};
   let h='';for(let k=0;k<list.length;k+=2)h+=`<div class="npage">${one(list[k],k)}${list[k+1]?one(list[k+1],k+1):''}</div>`;
   $('nBody').innerHTML=h||'<p class="empty">沒有需要開立的個案（民眾負擔為 0）。</p>';
