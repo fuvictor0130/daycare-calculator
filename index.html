@@ -90,7 +90,8 @@ input[type=number]{text-align:right;font-variant-numeric:tabular-nums}
     <label class="chk"><input type="checkbox" id="fillResp"> 每天全日使用（喘息全日自動補齊）</label>
     <div class="f"><label for="full">全日天數／月<small id="priceF"></small></label><input type="number" id="full" min="0" max="31" inputmode="numeric"></div>
     <div class="f"><label for="half">半日天數／月<small id="priceH"></small></label><input type="number" id="half" min="0" max="31" inputmode="numeric"></div>
-    <div class="f"><label for="trips">交通接送 BD03<small>每趟 115 元，10 公里內</small></label><select id="trips"><option value="2">來回 2 趟</option><option value="1">單程 1 趟</option><option value="0">自行接送</option></select></div>
+    <div class="f"><label for="trips">交通接送 BD03<small>每趟 115 元起，扣照顧額度</small></label><select id="trips"><option value="2">來回 2 趟</option><option value="1">單程 1 趟</option><option value="0">自行接送</option></select></div>
+    <div class="f"><label for="dist">住家到中心距離（公里）<small>未滿 11 公里每趟 115；每多 1 公里加 15（算補助）</small></label><input type="number" id="dist" min="0" step="0.1" inputmode="decimal"></div>
     <div class="f"><label for="bath">協助沐浴 BD01（次／月）<small>200 元／次</small></label><input type="number" id="bath" min="0" inputmode="numeric"></div>
     <div class="f"><label for="dinner">社區式晚餐 BD02（次／月）<small>150 元／次</small></label><input type="number" id="dinner" min="0" inputmode="numeric"></div>
   </fieldset>
@@ -176,7 +177,7 @@ td.muted{color:var(--mut);font-size:14px}
   </div>
   <details class="foot"><summary>計算規則與注意事項</summary><ul>
     <li>部分負擔以每一單位價格乘比率後，小數點以下無條件捨去，再乘以數量（附表五備註）。</li>
-    <li>交通接送 BD03 為 B 碼，扣「照顧及專業服務額度」，與日照共用同一筆額度；住家距中心超過 10 公里的部分由個案自付。</li>
+    <li>交通接送 BD03 為 B 碼，扣「照顧及專業服務額度」，與日照共用同一筆額度；單程滿 11 公里起每多 1 公里每趟加 15 元，同樣算補助、扣額度。</li>
     <li>額度不足時，本計算機依序扣：其他服務 → 半日 → 接送 → 全日 → 沐浴 → 晚餐，以整單位計；實際扣抵順序以照顧計畫為準。</li>
     <li>聘僱外籍看護或家庭幫傭者，照顧及專業服務額度為 30%，且不得用於居家照顧服務（第 10 條，115 年 1 月 1 日施行）。</li>
     <li>居住地區屬附表六偏鄉地區（含 55 個原民區、18 個離島鄉鎮）時，中心以偏鄉地區支付價格申報，政府撥付隨之提高；個案扣額度與部分負擔仍以一般給付價格計算（給付辦法第 17 條及逐條說明）。</li>
@@ -194,11 +195,14 @@ const QUOTA={2:10020,3:15460,4:18580,5:24100,6:28070,7:32090,8:36180};
 const RESP=l=>l>=7?48510:32340;
 const PRICE={BB:{2:[675,340],3:[840,420],4:[920,460],5:[1045,525],6:[1130,565],7:[1210,605],8:[1285,645]}};
 const PCT={1:0,2:5,3:16};
+// 每趟交通補助：未滿 11 公里 115；滿 11 公里起每多 1 公里加 15（11 公里 130、12 公里 145、13 公里 160），全部算補助、扣額度（與日照管家相同）
+const BD03=115,FREE_KM=10,PER_KM=15;
+const tripAdd=p=>Math.max(0,Math.floor((Number(p.dist)||0)-FREE_KM))*PER_KM;
 const RPRICE={2:[810,405],3:[1005,505],4:[1105,555],5:[1255,630],6:[1355,680],7:[1450,725],8:[1540,770]};
 const CLS={1:'低收、中低收入戶等',2:'中低收老人津貼第 2 款或身障生活補助',3:'一般戶'};
 const NAME={BB:'日間照顧'};
 const nextMon=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
-const DEF={lv:5,cls:3,fw:false,other:0,type:'BB',full:22,half:0,trips:2,bath:0,dinner:0,gaF:0,gaH:0,respLeft:32340,selfDay:0,selfMonth:0,area:'',mon:nextMon(),open:5};
+const DEF={lv:5,cls:3,fw:false,other:0,type:'BB',full:22,half:0,trips:2,dist:0,bath:0,dinner:0,gaF:0,gaH:0,respLeft:32340,selfDay:0,selfMonth:0,area:'',mon:nextMon(),open:5};
 const KEY='daycare-calc-v1';
 const $=id=>document.getElementById(id);
 const fmt=n=>Math.round(n).toLocaleString('zh-TW');
@@ -223,7 +227,7 @@ function calc(p){
   // 扣額度順序：其他服務 → 半日 → 接送 → 全日 → 沐浴 → 晚餐
   const care=[
     {k:'day',o:2,code:code(p.type,p.lv,1),name:NAME[p.type]+'（半日）',price:ph,rp:rh,qty:p.half},
-    {k:'trip',o:3,code:'BD03',name:'社區式交通接送',price:115,rp:140,qty:days*p.trips},
+    {k:'trip',o:3,code:'BD03',name:'社區式交通接送'+(tripAdd(p)?`（${p.dist} 公里）`:''),price:BD03+tripAdd(p),rp:140+tripAdd(p),qty:days*p.trips},
     {k:'day',o:1,code:code(p.type,p.lv,0),name:NAME[p.type]+'（全日）',price:pf,rp:rf,qty:p.full},
     {k:'add',o:4,code:'BD01',name:'社區式協助沐浴',price:200,rp:240,qty:p.bath},
     {k:'add',o:5,code:'BD02',name:'社區式晚餐',price:150,rp:180,qty:p.dinner}];
@@ -246,7 +250,7 @@ function calc(p){
 function read(){
   const n=id=>Math.max(0,Math.floor(+$(id).value||0));
   return {lv:+$('lv').value,cls:+$('cls').value,fw:$('fw').checked,area:$('area').value,remote:!!$('area').value,other:n('other'),type:'BB',full:Math.min(31,n('full')),half:Math.min(31,n('half')),
-    trips:+$('trips').value,bath:n('bath'),dinner:n('dinner'),gaF:n('gaF'),gaH:n('gaH'),respLeft:n('respLeft'),selfDay:n('selfDay'),selfMonth:n('selfMonth'),
+    trips:+$('trips').value,dist:Math.max(0,+$('dist').value||0),bath:n('bath'),dinner:n('dinner'),gaF:n('gaF'),gaH:n('gaH'),respLeft:n('respLeft'),selfDay:n('selfDay'),selfMonth:n('selfMonth'),
     mon:/^\d{4}-\d{2}$/.test($('mon').value)?$('mon').value:nextMon(),open:5};
 }
 function write(p){for(const k in p){const el=$(k);if(!el)continue;if(el.type==='checkbox')el.checked=p[k];else el.value=p[k]}}
@@ -287,7 +291,7 @@ function plans(p){
 const desc=p=>{const a=[];if(p.full)a.push(`${NAME[p.type]}全日 ${p.full}`);if(p.half)a.push(`半日 ${p.half}`);if(p.gaF)a.push(`喘息全日 ${p.gaF}`);if(p.gaH)a.push(`喘息半日 ${p.gaH}`);return a.join('、')||'未排'};
 
 function suggest(r){
-  const p=r.p,s=[],perF=r.pf+115*p.trips,perH=r.ph+115*p.trips;
+  const p=r.p,s=[],TP=BD03+tripAdd(p),perF=r.pf+TP*p.trips,perH=r.ph+TP*p.trips;
   {const pl=plans(p),rc=pl.find(o=>o.rec),d=rc.r.days;
    s.push([rc.r.overPay?'w':'',rc.r.overPay?`建議${rc.s}：連天數最少的來法都會超出額度 ${fmt(rc.r.overPay)} 元，可考慮搭配喘息（方案 5）或家屬自行接送。`
      :`建議${rc.s}：這是不超出額度下天數最多的來法，每天平均自付 ${fmt(rc.r.total/d)} 元，每月 ${fmt(rc.r.total)} 元。`])}
@@ -296,7 +300,7 @@ function suggest(r){
   if(r.segs.ov>0){
     const m=maxFull(p);
     s.push(['w',`照顧額度超出 ${fmt(r.segs.ov)} 元，這部分要全額自付。以目前接送方式，額度內最多可排全日 ${m} 天。`]);
-    if(p.trips>0){const t=r.days*p.trips*115;s.push(['',`接送每月占額度 ${fmt(t)} 元（${Math.round(t/r.quota*100)}%）。家屬若能自行接送其中幾天，每少 1 天來回可多出 ${fmt(230)} 元額度。`])}
+    if(p.trips>0){const t=r.days*p.trips*TP;s.push(['',`接送每月占額度 ${fmt(t)} 元（${Math.round(t/r.quota*100)}%）。家屬若能自行接送其中幾天，每少 1 天來回可多出 ${fmt(TP*2)} 元額度。`])}
     const rl=Math.max(0,p.respLeft-r.respUsed);
     if(rl>=1250)s.push(['',`今年還有 ${fmt(rl)} 元喘息額度，超出的日子可改用日照中心喘息 GA03（含接送），約 ${Math.floor(rl/1250)} 天。`]);
   }else if(r.days>0){
@@ -346,7 +350,7 @@ function render(){
   $('cmpSub').textContent=`本中心開放週一至週五，國定假日或颱風假不開放。綠底為用滿額度且不超額的方案，「建議」為不超出額度下天數最多的來法，打開時自動套用。`;
   const used=o=>o.r.quota-o.r.remAfter;
   $('plans').innerHTML=pl.map((o,i)=>{const d=o.r.days+o.p.gaF+o.p.gaH,u=Math.min(o.r.quota,o.p.other+o.r.care.reduce((a,x)=>a+x.cov*x.price,0));
-    return `<tr class="${o.r.overPay===0&&o.r.remAfter<o.r.pf+115*p.trips?'best':''}"><td data-l="方案">${o.name}${o.rec?'<span class="tag">建議</span>':''}</td><td data-l="安排">${desc(o.p)}${o.note?`<br><small style="${o.warn?'color:var(--red)':''}">${o.note}</small>`:''}</td><td class="r num" data-l="到班天數">${d}</td><td class="r num" data-l="額度使用">${Math.round(u/o.r.quota*100)}%</td><td class="r num" data-l="超額自費" style="${o.r.overPay?'color:var(--red)':''}">${fmt(o.r.overPay)}</td><td class="r num" data-l="每月自付"><b>${fmt(o.r.total)}</b></td><td class="r num" data-l="平均每天">${d?fmt(o.r.total/d):'—'}</td><td data-l=""><button class="ap" data-i="${i}">套用</button></td></tr>`}).join('');
+    return `<tr class="${o.r.overPay===0&&o.r.remAfter<o.r.pf+(BD03+tripAdd(p))*p.trips?'best':''}"><td data-l="方案">${o.name}${o.rec?'<span class="tag">建議</span>':''}</td><td data-l="安排">${desc(o.p)}${o.note?`<br><small style="${o.warn?'color:var(--red)':''}">${o.note}</small>`:''}</td><td class="r num" data-l="到班天數">${d}</td><td class="r num" data-l="額度使用">${Math.round(u/o.r.quota*100)}%</td><td class="r num" data-l="超額自費" style="${o.r.overPay?'color:var(--red)':''}">${fmt(o.r.overPay)}</td><td class="r num" data-l="每月自付"><b>${fmt(o.r.total)}</b></td><td class="r num" data-l="平均每天">${d?fmt(o.r.total/d):'—'}</td><td data-l=""><button class="ap" data-i="${i}">套用</button></td></tr>`}).join('');
   {const row=x=>`<tr><td data-l="項目">${x.name}</td><td class="num" data-l="代碼">${x.code}</td><td class="r num" data-l="單價">${fmt(x.price)}</td><td class="r num" data-l="數量">${x.qty}</td><td class="r num" data-l="額度內">${x.cov}</td><td class="r num" data-l="部分負擔">${fmt(x.copay)}</td><td class="r num" data-l="超額自費">${fmt(x.overPay)}</td></tr>`;
    const grp=t=>`<tr class="grp"><td colspan="7">${t}</td></tr>`;
    const careRows=r.care.filter(x=>x.qty>0).sort((a,b)=>a.o-b.o);
@@ -364,7 +368,7 @@ function render(){
 function summary(r){
   const p=r.p;
   return [`【象山日照試算】第 ${p.lv} 級・第${['','一','二','三'][p.cls]}類（部分負擔 ${r.pct}%）${p.fw?'・聘外籍看護（額度 30%）':''}`,
-    `安排：${desc(p)}；接送每日 ${p.trips} 趟`,
+    `安排：${desc(p)}；接送每日 ${p.trips} 趟`+(p.trips&&p.dist?`，距離 ${p.dist} 公里`:''),
     `照顧額度 ${fmt(r.quota)} 元，政府給付 ${fmt(r.gov)} 元`,
     `部分負擔 ${fmt(r.copay)} 元＋超額自費 ${fmt(r.overPay)} 元＋中心自費 ${fmt(r.self)} 元`,
     `每月自付合計：${fmt(r.total)} 元`,
