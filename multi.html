@@ -8,8 +8,8 @@
 <style>
 /* 第二階段：月底多人橫式結算。版面沿用收入表欄位順序；手機改為一人一張卡片。
    規則（115-12-08 與使用者確認）：
-   - 社區式交通補助＝min(趟數, 天數×2)×115（115-12-08 改為依實際趟數）；小計＝距離×趟×11.5；小計大於補助的差額自付
-   - 超額自費＝合計−上限（收差額）；部分負擔＝使用額度×比率
+   - 社區式交通補助＝趟數 × 每趟補助；每趟補助：未滿 11 公里 115，滿 11 公里起每多 1 公里加 15（全部算補助、扣額度，不另收車資）
+   - 超額自費＝合計−上限（收差額）；部分負擔＝每次自付額（單價×比率，無條件捨去）× 次數，跨過上限的那一次＝額度內剩餘金額×比率捨去（115-12-15 起）
    - 上限預設依級數，可手改（6 個月內未用完額度累積）
    - 晚餐 BD02 已移除；AA 加給填金額（第 6–8 級）；喘息走喘息額度；餐飲等自費濃縮為一格金額 */
 :root{color-scheme:light dark;--bg:light-dark(#fff,#04140d);--ink:light-dark(#0b0b0b,#e6f2ec);--mut:light-dark(#55615c,#9db3a8);--em:#00a86b;--emd:light-dark(#007a4e,#3fd69a);--pk:light-dark(#ffd6e0,#5a2a38);--pki:light-dark(#8a2440,#ffc2d1);--red:light-dark(#d62839,#ff5a67);--line:light-dark(#dfe6e2,#1d3a2d);--pan:light-dark(#f3f8f5,#0a2318);--gr:light-dark(#c9d3ce,#2f4a3e);--inp:light-dark(#fffdf0,#10261c);--hd:light-dark(#e7f4ed,#0d2c1f);--hd2:light-dark(#fde8ee,#3a1a24);--hd3:light-dark(#e6ecfa,#14203a)}
@@ -626,7 +626,7 @@ function dlg(){
     h+=row('BD01','社區式協助沐浴',BATH,'／次')+row('BD03','社區式服務交通接送',TRIP,'／趟')+'</tbody></table>';
     h+=`<h3>喘息服務（扣喘息年度額度）</h3><table><thead><tr><th>代碼</th><th class="l">服務項目</th><th>支付金額</th><th>單次自付（一般 16%）</th><th>單次自付（中低 5%）</th></tr></thead><tbody>${row('GA03','日間照顧中心喘息服務（全日）',GAF,'')+row('GA04','日間照顧中心喘息服務（半日）',GAH,'')}</tbody></table>`;
     h+=`<h3>額度</h3><table><thead><tr><th>級數</th>${[2,3,4,5,6,7,8].map(l=>`<th>${l} 級</th>`).join('')}</tr></thead><tbody><tr><td>照顧及專業服務（月）</td>${[2,3,4,5,6,7,8].map(l=>`<td class="num">${fmt(QUOTA[l])}</td>`).join('')}</tr><tr><td>喘息（年）</td>${[2,3,4,5,6,7,8].map(l=>`<td class="num">${fmt(RESP(l))}</td>`).join('')}</tr></tbody></table>`;
-    h+='<p class="hint">單次自付額依規定無條件去尾。本系統目前部分負擔以「使用額度 × 比率」計算。社區式交通另依縣府規定以距離 × 趟數 × 11.5 計算車資，超過補助部分自付。</p>';
+    h+='<p class="hint">單次自付額依規定無條件去尾。本系統部分負擔＝每次自付額 × 次數；跨過額度上限的那一次＝額度內剩餘金額 × 比率捨去。社區式交通每趟補助未滿 11 公里 115 元，滿 11 公里起每多 1 公里加 15 元，全部算補助、扣額度。</p>';
   }
   $('dbody').innerHTML=h;
 }
@@ -702,7 +702,7 @@ function report(){
   <tr><th class="l">交通少於天數×2（${tripL.length}）</th><td class="l">${li(tripL,([r,x,i])=>`${nmOf(r,i)} ${x.trips}／${x.cap} 趟`)}</td></tr>
   </table>
   </div></div>
-  <p class="note">部分負擔＝使用額度 × 比率；社區式交通補助＝趟數 × 115（最多來日照天數 × 2 趟），車資＝距離 × 趟數 × 11.5，超過補助部分自付。${pr?'':'上月（'+pm+'）在本機無資料，故不比較。'}</p>
+  <p class="note">部分負擔＝每次自付額（單價 × 比率，無條件捨去）× 次數；社區式交通補助＝趟數 × 每趟補助（未滿 11 公里 115 元，滿 11 公里起每多 1 公里加 15 元）。${pr?'':'上月（'+pm+'）在本機無資料，故不比較。'}</p>
   <div class="sign"><div><span>主責社工</span></div><div><span>會計</span></div><div><span>業務負責人</span></div></div>
   </div>`;
   if($('rDet').checked){
