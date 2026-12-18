@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>象山長照計算機｜完整版（A 個管）</title>
+<link rel="stylesheet" href="fonts/noto-sans-tc/noto-sans-tc.css">
+<script src="codes.js"></script>
+<style>
+/* 完整版：A 個管擬照顧計畫用。A–G 碼分額度計算；E/F 碼記錄三年使用；個案資料只存在這台電腦的瀏覽器。
+   代碼、價格、額度都在 codes.js；法規調整時改 codes.js。 */
+:root{--bg:#F7F5EE;--ink:#333;--mut:#7b7f72;--em:#3B6D11;--emd:#27500A;--lt:#97C459;--red:#ec6154;--line:#e4e1d6;--pan:#fff;--gr:#d9d6ca;--soft:#EAF3DE;--warn:#b4553f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg)}
+body{color:var(--ink);font:15px/1.55 "Noto Sans TC","Microsoft JhengHei","微軟正黑體","PingFang TC",system-ui,sans-serif;overflow-x:clip}
+.num,table,input[type=number]{font-variant-numeric:tabular-nums}
+.num{white-space:nowrap}
+button{font:inherit;cursor:pointer;color:inherit}
+:focus-visible{outline:3px solid var(--em);outline-offset:2px}
+.top{background:var(--em);color:#fff;padding:12px max(2vw,14px)}
+.top .wrap{display:flex;flex-wrap:wrap;gap:6px 28px;align-items:end;justify-content:space-between}
+.top h1{font-size:1.35rem;margin:0;line-height:1.2}
+.top p{margin:3px 0 0;opacity:.95;font-size:14px}
+.top .src{font-size:12px;max-width:36em;opacity:.95}
+main{padding:14px max(1.5vw,10px) 40px}
+.main{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:20px;align-items:start;max-width:1500px;margin:0 auto}
+@media(max-width:980px){.main{grid-template-columns:minmax(0,1fr)}}
+.side{display:grid;gap:14px;position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto;padding-bottom:4px}
+@media(max-width:980px){.side{position:static;max-height:none;overflow:visible}}
+.pan{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+h2{font-size:16px;margin:0 0 8px;color:#3d4535;font-weight:600}
+h3{font-size:14px;margin:12px 0 6px;color:var(--emd)}
+.f{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:3px 10px;align-items:center;margin:0 0 7px}
+.f.w{grid-template-columns:minmax(0,1fr)}
+.f label{font-size:14px;line-height:1.3}
+small{display:block;color:#8a8e80;font-size:12px}
+select,input[type=number],input[type=month],input[type=date],input[type=text]{font:14px "Noto Sans TC","Microsoft JhengHei","微軟正黑體",sans-serif;width:100%;min-height:34px;padding:3px 7px;border:1px solid var(--gr);border-radius:6px;background:#fff;color:var(--ink)}
+input[type=number]{text-align:right}
+.chk{display:flex;gap:8px;align-items:center;min-height:32px;font-size:14px}
+.chk input{width:18px;height:18px;accent-color:var(--em)}
+.btn{min-height:34px;padding:4px 12px;border-radius:6px;border:1px solid var(--gr);background:#fff;font-size:14px;white-space:nowrap}
+.btn:hover{border-color:var(--em)}
+.btn.p{background:var(--em);border-color:var(--em);color:#fff}
+.btn.d{color:var(--red)}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.case{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+/* 摘要 */
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cards>div{background:var(--bg);border-radius:8px;padding:8px 10px}
+.cards>div.main1{grid-column:1/-1;background:var(--soft)}
+.kl{font-size:12px;color:var(--mut);margin:0}
+.big{font-size:28px;font-weight:700;color:var(--emd);line-height:1.15}
+.kv{font-size:19px;font-weight:600;line-height:1.25}
+.bad{color:var(--red)!important}
+.meter{margin:9px 0 0}
+.meter .t{display:flex;justify-content:space-between;gap:8px;font-size:12.5px}
+.meter .t b{font-weight:600}
+.mbar{height:9px;border-radius:999px;background:#efece2;overflow:hidden;display:flex;margin-top:3px}
+.mbar span{height:100%}
+.mbar .u{background:var(--em)}.mbar .h{background:var(--lt)}.mbar .o{background:repeating-linear-gradient(135deg,var(--red) 0 4px,#f4a39b 4px 8px)}
+.sug{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.sug li{padding:7px 10px;border-radius:7px;background:var(--bg);border-left:4px solid var(--em);font-size:13px;line-height:1.45}
+.sug li.w{border-left-color:var(--red)}.sug li.i{border-left-color:var(--warn)}
+/* 區塊 */
+.content{display:grid;gap:14px}
+.pool>summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;padding:2px 0}
+.pool>summary::-webkit-details-marker{display:none}
+.pool>summary h2{margin:0}
+.pool>summary .st{font-size:13px;color:var(--mut)}
+.pool>summary::after{content:'▾';margin-left:auto;color:#8a8e80}
+.pool:not([open])>summary::after{content:'▸'}
+.tool{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:6px 0 4px;font-size:13px;color:var(--mut)}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:12px;color:var(--mut);font-weight:500;white-space:nowrap;background:#fbfaf6}
+td.r,th.r{text-align:right}
+td.c{font-weight:600;color:#3d4535;white-space:nowrap}
+td.nm small{display:inline;margin-left:4px}
+td input{min-height:30px!important;padding:2px 5px!important}
+td.in{width:64px}
+tr.on td{background:#f3f8ec}
+tr.no td.nm{color:#9a9a90}
+tr.no td.c{color:#9a9a90}
+tr.gr td{background:var(--bg);font-weight:600;color:var(--emd);font-size:12.5px;padding-top:8px}
+.only tr.off{display:none}
+.tag{display:inline-block;font-size:11px;padding:0 6px;border-radius:999px;background:#f6e1db;color:var(--warn);margin-left:4px;white-space:nowrap}
+.tag.g{background:var(--soft);color:var(--emd)}
+.scroll{overflow-x:auto}
+.ef td input,.ef td select{min-width:0}
+.ef [data-f=mode]{min-width:84px}.ef [data-f=price]{min-width:96px}.ef [data-f=q],.ef [data-f=mo]{min-width:58px}.ef [data-f=d]{min-width:140px}
+.ef .del{border:0;background:none;color:var(--red);font-size:16px;padding:0 4px}
+.foot{font-size:12.5px;color:var(--mut)}
+.foot li{margin:3px 0}
+@media(max-width:640px){
+  .stack thead{display:none}.stack tr{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;padding:6px 0;border-bottom:1px solid var(--line)}
+  .stack td{border:0;padding:1px 0}
+  .stack td.nm{grid-column:2}
+  .stack td.r,.stack td.in{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:8px;width:auto;text-align:right}
+  .stack td.r::before,.stack td.in::before{content:attr(data-l);color:var(--mut);font-size:12px}
+  .stack td.in input,.stack td.in select{max-width:140px}
+  .stack tr.gr{display:block}.stack tr.gr td{display:block}
+  .stack tr.gr td::before{content:none}
+}
+#ps{display:none}
+@media print{
+  @page{size:A4;margin:12mm}
+  body>*:not(#ps){display:none!important}
+  #ps{display:block;font:10.5pt/1.5 "Noto Sans TC","Microsoft JhengHei","微軟正黑體",sans-serif;color:#000}
+  #ps h1{font-size:15pt;text-align:center;margin:0}#ps .org{text-align:center;font-size:9.5pt;margin:2px 0 8px}
+  #ps .meta{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px 14px;margin-bottom:8px;font-size:10pt}
+  #ps table{width:100%;border-collapse:collapse;font-size:9.5pt;margin-bottom:6px}
+  #ps th,#ps td{border:1px solid #000;padding:2px 4px;color:#000;background:none}
+  #ps td.r{text-align:right}
+  #ps h3{font-size:11pt;margin:8px 0 3px;color:#000}
+  #ps .tot{display:grid;grid-template-columns:repeat(3,1fr);border:1.5px solid #000;padding:6px;margin:8px 0;gap:4px}
+  #ps .tot b{font-size:13pt}
+  #ps ul{margin:4px 0;padding-left:1.2em;font-size:9pt}
+  #ps .sign{display:flex;justify-content:space-between;margin-top:28px}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div><h1>象山長照計算機・完整版</h1><p>A 個管擬定照顧計畫：A–G 碼額度試算、輔具與無障礙三年紀錄</p></div>
+  <div class="src" id="src"></div>
+</div></header>
+
+<main><div class="main">
+<aside class="side">
+  <div class="pan">
+    <h2>個案</h2>
+    <div class="case"><select id="caseSel" aria-label="選擇個案"></select><button type="button" class="btn" id="caseNew">新增</button></div>
+    <div class="btns"><button type="button" class="btn" id="caseCopy">複製成新個案</button><button type="button" class="btn d" id="caseDel">刪除</button>
+      <button type="button" class="btn" id="exp">匯出備份</button><button type="button" class="btn" id="impBtn">匯入</button><input type="file" id="imp" accept=".json,application/json" hidden></div>
+    <small style="margin-top:6px">個案資料只存在這台電腦的瀏覽器裡，換電腦或清除瀏覽器資料前請先「匯出備份」。</small>
+  </div>
+  <form class="pan" id="frm" autocomplete="off">
+    <h2>核定資格</h2>
+    <div class="f"><label for="nm">姓名／代號<small>建議用代號</small></label><input type="text" id="nm" maxlength="20"></div>
+    <div class="f"><label for="mon">計畫月份</label><input type="month" id="mon"></div>
+    <div class="f"><label for="lv">長照需要等級</label><select id="lv"></select></div>
+    <div class="f"><label for="cls">長照身分別<small id="clsTip"></small></label><select id="cls"><option value="1">第一類（低收）</option><option value="2">第二類（中低收）</option><option value="3">第三類（一般戶）</option></select></div>
+    <div class="f"><label for="town">居住鄉鎮<small id="townTip"></small></label><select id="town"></select></div>
+    <label class="chk"><input type="checkbox" id="fw"> 聘僱外籍看護工／家庭幫傭</label>
+    <label class="chk" id="gapRow" hidden><input type="checkbox" id="gap"> 外看無法照顧（空窗 30 天以上，或 7–8 級外看休假）</label>
+    <h3>額度</h3>
+    <div class="f"><label for="quota">本月照顧及專業服務額度<small id="quotaTip"></small></label><input type="number" id="quota" min="0" step="10" inputmode="numeric"></div>
+    <div class="f"><label for="respLeft">今年剩餘喘息額度<small id="respTip"></small></label><input type="number" id="respLeft" min="0" step="10" inputmode="numeric"></div>
+    <div class="f"><label for="selfOther">其他自費（元／月）<small>經縣府核定的自費項目</small></label><input type="number" id="selfOther" min="0" inputmode="numeric"></div>
+  </form>
+  <div class="pan">
+    <h2>試算結果</h2>
+    <div class="cards">
+      <div class="main1"><p class="kl">家屬每月自付（B、C、D、G）</p><div class="big num" id="kPay">—</div></div>
+      <div><p class="kl">政府給付（本月）</p><div class="kv num" id="kGov">—</div></div>
+      <div><p class="kl">超額全額自費</p><div class="kv num" id="kOver">—</div></div>
+      <div><p class="kl">輔具／無障礙（一次性）自付</p><div class="kv num" id="kEF">—</div></div>
+      <div><p class="kl">A 碼（單位收入）</p><div class="kv num" id="kA">—</div></div>
+    </div>
+    <div id="meters"></div>
+    <div class="btns"><button type="button" class="btn p" id="prt">列印試算單</button><button type="button" class="btn" id="copy">複製結果</button></div>
+  </div>
+  <div class="pan"><h2>提醒與建議</h2><ul class="sug" id="sug"></ul></div>
+</aside>
+
+<div class="content">
+  <div class="tool pan" style="margin:0"><label class="chk"><input type="checkbox" id="only"> 只顯示已安排的項目</label><span>數量都是「每月」；B 碼可填每週天數自動換算（1 天 5 次…5 天 23 次）。</span></div>
+
+  <details class="pan pool" id="pBC" open><summary><h2>B、C 碼：照顧及專業服務</h2><span class="st" id="stBC"></span></summary>
+    <div class="scroll"><table class="stack"><thead><tr><th>代碼</th><th>項目</th><th class="r">單價</th><th>每週天數</th><th>每月數量</th><th class="r">部分負擔</th><th class="r">自費</th></tr></thead><tbody id="tBC"></tbody></table></div>
+  </details>
+
+  <details class="pan pool" id="pD" open><summary><h2>D 碼：交通接送（就醫、復健、透析）</h2><span class="st" id="stD"></span></summary>
+    <div class="scroll"><table class="stack"><thead><tr><th>代碼</th><th>項目</th><th class="r">單價</th><th></th><th>每月趟數</th><th class="r">部分負擔</th><th class="r">自費</th></tr></thead><tbody id="tD"></tbody></table></div>
+    <p class="foot" id="dNote"></p>
+  </details>
+
+  <details class="pan pool" id="pG" open><summary><h2>G 碼：喘息服務</h2><span class="st" id="stG"></span></summary>
+    <div class="scroll"><table class="stack"><thead><tr><th>代碼</th><th>項目</th><th class="r">單價</th><th></th><th>每月數量</th><th class="r">部分負擔</th><th class="r">自費</th></tr></thead><tbody id="tG"></tbody></table></div>
+  </details>
+
+  <details class="pan pool" id="pEF" open><summary><h2>E、F 碼：輔具及居家無障礙（三年額度）</h2><span class="st" id="stEF"></span></summary>
+    <div class="f" style="max-width:640px;margin-top:8px"><label for="efGroup">給付組別<small>第二組 115 年 7 月 1 日起，限 EA01、EB01–03、FA08–44、EI01–05；三年 6 萬，其中無障礙（F）以 2 萬為限</small></label>
+      <select id="efGroup"><option value="1">第一組（三年 40,000）</option><option value="2">第二組（三年 60,000）</option></select></div>
+    <div class="f" style="max-width:640px"><label for="efStart">三年額度起算日<small>照顧計畫核定日；空白時以計畫月份往前三年計</small></label><input type="date" id="efStart"></div>
+    <h3>三年內已使用紀錄</h3>
+    <div class="scroll"><table class="stack ef"><thead><tr><th>日期</th><th>項目</th><th>租／購</th><th>數量</th><th>月數</th><th>實際單價</th><th class="r">扣額度</th><th></th></tr></thead><tbody id="tHist"></tbody></table></div>
+    <div class="btns"><button type="button" class="btn" id="addHist">＋ 新增已使用紀錄</button></div>
+    <h3>本次申請</h3>
+    <div class="scroll"><table class="stack ef"><thead><tr><th>項目</th><th>租／購</th><th>數量</th><th>月數</th><th>實際單價</th><th class="r">扣額度</th><th class="r">部分負擔</th><th class="r">自費</th><th></th></tr></thead><tbody id="tNow"></tbody></table></div>
+    <div class="btns"><button type="button" class="btn" id="addNow">＋ 新增本次申請項目</button></div>
+  </details>
+
+  <details class="pan pool" id="pA" open><summary><h2>A 碼：照顧管理及加計（不扣額度、免部分負擔）</h2><span class="st" id="stA"></span></summary>
+    <div class="scroll"><table class="stack"><thead><tr><th>代碼</th><th>項目</th><th class="r">單價</th><th></th><th>每月數量</th><th class="r">單位收入</th><th></th></tr></thead><tbody id="tA"></tbody></table></div>
+  </details>
+
+  <details class="pan foot"><summary>計算規則與注意事項</summary><ul>
+    <li>部分負擔＝每一給付單位價格 × 比率，小數點以下無條件捨去，再 × 數量（附表五）。跨過額度上限的那一次：額度內剩餘金額 × 比率捨去，其餘全額自付。</li>
+    <li>比率：照顧及專業服務（B、C）、喘息（G）0／5／16%；交通（D）苗栗第二區 0／9／27%、第四區（泰安、南庄、獅潭、三灣）0／7／21%；輔具及無障礙（E、F）0／10／30%。A 碼不扣額度、免部分負擔。</li>
+    <li>額度不足時，依畫面由上往下扣；實際扣抵順序以照顧計畫為準。各類額度不得互相流用。</li>
+    <li>聘外看／家庭幫傭：照顧及專業服務額度 30%，用於居家照顧服務（BA 碼）以外的照顧組合；到宅沐浴車 BA09、BA09a（限 5–8 級）、日照、家托、專業服務可用。喘息：外看無法照顧空窗 30 天以上，或 7–8 級外看短暫休假。</li>
+    <li>居住原民區（苗栗：泰安、南庄、獅潭）：單位依原民區價格申報；個案扣額度與部分負擔仍以一般價格計算。</li>
+    <li>苗栗交通 DA01：第二區每趟 230 元、每月 1,840 元；第四區每趟 300 元、每月 2,400 元（每月最多 4 次來回 8 趟），超過部分全額自付。BD03 社區式交通 115 元／趟，苗栗縣規定滿 11 公里起每多 1 公里每趟加 15 元，算補助。</li>
+    <li>E、F 碼：給付以租賃價／購置價上限為準，超過上限部分自付；租賃以月為單位。註明「免部分負擔」的項目（輪椅 C 款、輪椅附加功能、擺位系統、氣墊床、輪椅座墊）不收部分負擔。最低使用年限內同一項目不得重複申請；輪椅 A／B／C 款、電動輪椅／代步車、門簡易型／進階型、門檻斜角與斜坡板（同一側）僅能擇一。</li>
+    <li>智慧科技輔具 EI01–EI05（第二組）租金由特約單位訂定報縣府備查，請填實際租金；住原民區者租金加計 20% 申報、免部分負擔且不扣額度。</li>
+    <li>B、C、D、G 碼超過額度的部分，自費金額須經地方主管機關核定。試算僅供參考，以照管中心核定之照顧計畫為準。</li>
+  </ul></details>
+</div>
+</div></main>
+<div id="ps"></div>
+
+<script>
+(()=>{
+const L=LTC,$=id=>document.getElementById(id);
+const fmt=n=>Math.round(n||0).toLocaleString('zh-TW');
+const fl=x=>Math.floor(x+1e-9);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const CENTER={name:'社團法人苗栗縣頭屋鄉象山社區發展協會附設苗栗縣私立象山社區長照機構',short:'象山社區長照機構',phone:'037-252256'};
+const KEY='ltc-total-v1';
+const BYID=Object.fromEntries(L.CODES.map(x=>[x.id,x]));
+const D=s=>new Date(s+'T00:00:00Z'),ymd=d=>d.toISOString().slice(0,10);
+const today=()=>new Date().toISOString().slice(0,10);
+const thisMon=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+$('src').innerHTML=`依《長期照顧服務申請及給付辦法》${L.version}<br>代碼表更新：${L.updated}`;
+$('lv').innerHTML=[2,3,4,5,6,7,8].map(l=>`<option value="${l}">第 ${l} 級</option>`).join('');
+$('town').innerHTML=L.MIAOLI.towns.map(t=>`<option>${t}</option>`).join('')+'<option value="其他">苗栗縣以外（交通以第二區試算）</option>';
+
+// ===== 個案存放（本機瀏覽器）
+const blank=()=>({id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),nm:'',mon:thisMon(),lv:5,cls:3,town:'頭屋鄉',fw:false,gap:false,quota:null,respLeft:null,selfOther:0,
+  q:{},w:{},km:0,efGroup:1,efStart:'',hist:[],now:[]});
+let DB={cases:{},cur:null};
+try{DB=JSON.parse(localStorage.getItem(KEY))||DB}catch(e){}
+if(!DB.cases||!Object.keys(DB.cases).length){const c=blank();DB={cases:{[c.id]:c},cur:c.id}}
+if(!DB.cases[DB.cur])DB.cur=Object.keys(DB.cases)[0];
+let S=DB.cases[DB.cur];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}};
+function caseList(){$('caseSel').innerHTML=Object.values(DB.cases).map(c=>`<option value="${c.id}"${c.id===DB.cur?' selected':''}>${esc(c.nm||'（未命名個案）')}</option>`).join('')}
+
+// ===== 建表
+const POOL={BC:x=>x.g==='B'||x.g==='C',D:x=>x.g==='D',G:x=>x.g==='G',A:x=>x.g==='A'};
+const GRP={BA:'居家照顧服務（BA）',BB:'日間照顧（BB，依等級）',BC:'家庭托顧（BC，依等級）',BD:'社區式服務（BD）',CA:'專業服務（C 碼，幾次措施為 1 單位）',CB:'',CC:'',CD:''};
+function rows(pool,tb){
+  let last='',h='';
+  for(const x of L.CODES.filter(POOL[pool])){
+    const g=x.c.slice(0,2);
+    if(pool==='BC'&&GRP[g]&&g!==last){h+=`<tr class="gr"><td colspan="7">${GRP[g]}</td></tr>`;last=g}
+    const wk=pool==='BC'&&x.g==='B'?`<input type="number" min="0" max="7" inputmode="numeric" data-w="${x.id}" aria-label="${x.c} 每週天數">`:'';
+    const km=x.km?`<small>距離 <input type="number" id="km" min="0" step="0.1" inputmode="decimal" style="width:64px;display:inline-block" aria-label="住家到中心公里數"> 公里</small>`:'';
+    h+=`<tr data-id="${x.id}"><td class="c" data-code>${x.c}</td><td class="nm">${x.n}<small data-tag></small>${x.k?`<small>（${x.k} 次為 1 單位）</small>`:''}${x.note?`<small>${x.note}</small>`:''}${km}</td>
+      <td class="r num" data-l="單價" data-price></td><td class="in" data-l="${wk?'每週天數':''}">${wk}</td>
+      <td class="in" data-l="${pool==='D'?'每月趟數':'每月數量'}"><input type="number" min="0" inputmode="numeric" data-q="${x.id}" aria-label="${x.c} 每月數量"></td>
+      <td class="r num" data-l="${pool==='A'?'單位收入':'部分負擔'}" data-co></td><td class="r num" data-l="${pool==='A'?'':'自費'}" data-sf></td></tr>`;
+  }
+  $(tb).innerHTML=h;
+}
+rows('BC','tBC');rows('D','tD');rows('G','tG');rows('A','tA');
+const EFL=L.CODES.filter(x=>x.g==='E'||x.g==='F');
+const EFGRP={EA:'便器',EB:'步行',EC:'輪椅與擺位',ED:'移位',EE:'溝通（聽覺）',EF:'生活輔具',EG:'氣墊床與座墊',EH:'照顧床與爬梯機',EI:'智慧科技輔具（第二組）',FA:'居家無障礙'};
+const efOpts=(sel)=>'<option value="">— 選擇項目 —</option>'+Object.entries(EFGRP).map(([g,t])=>`<optgroup label="${g} ${t}">`+EFL.filter(x=>x.c.startsWith(g)).map(x=>`<option value="${x.id}"${x.id===sel?' selected':''}>${x.c} ${x.n}${x.ex?'（免負擔）':''}</option>`).join('')+'</optgroup>').join('');
+const capOf=(x,mode)=>mode==='rent'?x.rent:x.buy;
+const modeOpts=(x,m)=>!x?'<option value="buy">購置</option>':(x.m==='both'?['buy','rent']:[x.m]).map(k=>`<option value="${k}"${k===m?' selected':''}>${k==='rent'?'租賃':'購置'}</option>`).join('');
+function efRow(e,i,kind){
+  const x=BYID[e.id];
+  return `<tr data-k="${kind}" data-i="${i}">${kind==='hist'?`<td class="in" data-l="日期"><input type="date" data-f="d" value="${esc(e.d||'')}"></td>`:''}
+   <td class="in" data-l="項目" style="min-width:220px"><select data-f="id">${efOpts(e.id)}</select>${x?`<small>${x.rent?'租賃上限 '+fmt(x.rent)+'／'+(x.u||'月')+'　':''}${x.buy?'購置上限 '+fmt(x.buy)+(x.u?'／'+x.u:''):''}${x.yrs?'　最低使用 '+x.yrs+' 年':''}${x.ei?'租金由特約單位訂定':''}</small>`:''}</td>
+   <td class="in" data-l="租／購"><select data-f="mode">${modeOpts(x,e.mode)}</select></td>
+   <td class="in" data-l="數量"><input type="number" min="1" data-f="q" value="${e.q??1}" inputmode="numeric"></td>
+   <td class="in" data-l="月數"><input type="number" min="1" data-f="mo" value="${e.mode==='rent'?(e.mo??1):''}" ${e.mode==='rent'?'':'disabled'} inputmode="numeric"></td>
+   <td class="in" data-l="實際單價"><input type="number" min="0" data-f="price" value="${e.price??''}" placeholder="${x&&capOf(x,e.mode)?capOf(x,e.mode):''}" inputmode="numeric"></td>
+   <td class="r num" data-l="扣額度" data-o="use"></td>${kind==='now'?'<td class="r num" data-l="部分負擔" data-o="co"></td><td class="r num" data-l="自費" data-o="sf"></td>':''}
+   <td><button type="button" class="del" data-del aria-label="刪除這列">×</button></td></tr>`;
+}
+function efTables(){$('tHist').innerHTML=S.hist.map((e,i)=>efRow(e,i,'hist')).join('')||'<tr><td colspan="8" class="foot">尚無紀錄</td></tr>';
+  $('tNow').innerHTML=S.now.map((e,i)=>efRow(e,i,'now')).join('')||'<tr><td colspan="9" class="foot">尚無本次申請項目</td></tr>'}
+
+// ===== 表單 ↔ 資料
+function toForm(){
+  for(const k of ['nm','mon','lv','cls','town','quota','respLeft','selfOther','efGroup','efStart'])$(k).value=S[k]??'';
+  $('fw').checked=!!S.fw;$('gap').checked=!!S.gap;
+  for(const el of document.querySelectorAll('[data-q]'))el.value=S.q[el.dataset.q]||'';
+  for(const el of document.querySelectorAll('[data-w]'))el.value=S.w[el.dataset.w]||'';
+  if($('km'))$('km').value=S.km||'';
+  efTables();
+}
+function fromForm(){
+  const n=id=>{const v=$(id).value;return v===''?null:Math.max(0,+v)};
+  Object.assign(S,{nm:$('nm').value.trim(),mon:$('mon').value||thisMon(),lv:+$('lv').value,cls:+$('cls').value,town:$('town').value,fw:$('fw').checked,gap:$('gap').checked,
+    quota:n('quota'),respLeft:n('respLeft'),selfOther:n('selfOther')||0,efGroup:+$('efGroup').value,efStart:$('efStart').value,km:+($('km')?.value||0)});
+}
+
+// ===== 計算
+function priceOf(x,lv){if(x.byLv){const [c,p,rp]=x.byLv[lv];return {code:c,p,rp}}
+  if(x.c==='BD03'){const add=Math.max(0,Math.floor((S.km||0)-10))*15;return {code:x.c,p:x.p+add,rp:x.rp+add}}
+  return {code:x.c,p:x.p,rp:x.rp}}
+function alloc(items,cap,pct){ // 依序扣額度；跨上限那一次：剩餘 × 比率捨去
+  let rem=cap;
+  for(const it of items){
+    if(it.block){it.used=0;it.copay=0;it.over=it.q*it.qp;continue}
+    const n=Math.min(it.q,Math.floor(rem/it.qp+1e-9));rem-=n*it.qp;let part=0;
+    if(n<it.q&&rem>0){part=rem;rem=0}
+    it.used=n*it.qp+part;it.copay=n*fl(it.qp*pct/100)+fl(part*pct/100);it.over=it.q*it.qp-it.used;
+  }
+  return rem;
+}
+const remote=()=>L.MIAOLI.remote.includes(S.town);
+const zone=()=>L.MIAOLI.zone4.includes(S.town)?4:2;
+function calc(){
+  const lv=S.lv,ci=S.cls-1,R=remote(),out={warn:[]};
+  // B、C
+  const stdQ=Math.round(L.QUOTA[lv]*(S.fw?0.3:1));
+  const qBC=S.quota??stdQ;
+  const bc=L.CODES.filter(POOL.BC).filter(x=>(S.q[x.id]||0)>0).map(x=>{const pr=priceOf(x,lv);
+    const it={x,code:pr.code,name:x.n,p:pr.p,rp:pr.rp,q:S.q[x.id],qp:x.half?pr.p/2:pr.p,shSelf:x.half?Math.floor(pr.p/2):0};
+    if(S.fw&&x.home)it.block='聘外看不可用居家照顧服務';
+    if(x.lv&&(lv<x.lv[0]||lv>x.lv[1]))it.block=`限第 ${x.lv[0]}–${x.lv[1]} 級`;
+    return it});
+  const remBC=alloc(bc,qBC,L.PCT.BC[ci]);
+  for(const it of bc){if(it.block){it.over=it.q*it.p;it.shSelf=0}it.self=it.over+it.shSelf*it.q;it.claim=it.used*(R?it.rp/it.p:1)}
+  out.bc={items:bc,quota:qBC,std:stdQ,rem:remBC,used:qBC-remBC,over:bc.reduce((s,i)=>s+i.over,0)};
+  // D（苗栗）
+  const z=zone(),Dz=L.MIAOLI.D[z],dq=S.q.DA01||0,dpct=L.PCT.D[z][ci];
+  const dn=Math.min(dq,Math.floor(Dz.quota/Dz.trip));
+  const d={x:BYID.DA01,code:'DA01',name:BYID.DA01.n,p:Dz.trip,q:dq,used:dn*Dz.trip,copay:dn*fl(Dz.trip*dpct/100),over:(dq-dn)*Dz.trip};d.self=d.over;d.claim=d.used;
+  out.d={items:dq?[d]:[],zone:z,quota:Dz.quota,trip:Dz.trip,pct:dpct,used:d.used,over:d.over,rem:Dz.quota-d.used};
+  // G
+  const rl=S.respLeft??L.RESP[lv];
+  const gBlock=S.fw&&!S.gap;
+  const g=L.CODES.filter(POOL.G).filter(x=>(S.q[x.id]||0)>0).map(x=>({x,code:x.c,name:x.n,p:x.p,rp:x.rp,q:S.q[x.id],qp:x.p,shSelf:0,block:gBlock?'外看家庭未符合喘息條件':''}));
+  const remG=alloc(g,rl,L.PCT.G[ci]);
+  for(const it of g){it.self=it.over;it.claim=it.used*(R?it.rp/it.p:1)}
+  out.g={items:g,quota:rl,rem:remG,used:rl-remG,over:g.reduce((s,i)=>s+i.over,0)};
+  // A
+  const a=L.CODES.filter(POOL.A).filter(x=>(S.q[x.id]||0)>0).map(x=>({x,code:x.c,name:x.n,p:x.p,q:S.q[x.id],amt:S.q[x.id]*(R?x.rp:x.p)}));
+  out.a={items:a,total:a.reduce((s,i)=>s+i.amt,0)};
+  // E、F（三年）
+  out.ef=calcEF(R,ci);
+  // 合計
+  const sum=(arr,k)=>arr.reduce((s,i)=>s+(i[k]||0),0);
+  const mon=[...bc,...(dq?[d]:[]),...g];
+  out.copay=sum(mon,'copay');out.self=sum(mon,'self')+(S.selfOther||0);out.over=sum(mon,'over');
+  out.pay=out.copay+out.self;
+  out.gov=sum(mon,'used')-out.copay;
+  out.claim=sum(mon,'claim')-out.copay;
+  return out;
+}
+function efEval(e,R){
+  const x=BYID[e.id];if(!x)return null;
+  const mode=x.m==='both'?(e.mode||'buy'):x.m,q=Math.max(1,+e.q||1),mo=mode==='rent'?Math.max(1,+e.mo||1):1;
+  const cap=capOf(x,mode),price=e.price===''||e.price==null?(cap||0):+e.price;
+  const unit=x.ei?price:Math.min(price,cap||0);
+  return {x,mode,q,mo,price,cap,pay:unit*q*mo,above:(x.ei?0:Math.max(0,price-(cap||0)))*q*mo,free:x.ei&&R};
+}
+function calcEF(R,ci){
+  const g2=S.efGroup===2,tot=g2?L.EF.g2:L.EF.g1,pct=L.PCT.EF[ci];
+  const [my,mm]=(S.mon||thisMon()).split('-').map(Number),monD=new Date(Date.UTC(my,mm-1,1));
+  const start=S.efStart?D(S.efStart):new Date(Date.UTC(my-3,mm-1,1));
+  const end=new Date(Date.UTC(start.getUTCFullYear()+3,start.getUTCMonth(),start.getUTCDate()));
+  let usedAll=0,usedF=0;const hist=[],warn=[];
+  S.hist.forEach((e,i)=>{const r=efEval(e,R);if(!r){hist.push(null);return}
+    const d=e.d?D(e.d):null,inWin=d&&d>=start&&d<end;
+    r.use=inWin&&!r.free?r.pay:0;
+    if(r.use){usedAll+=r.use;if(r.x.g==='F')usedF+=r.use}
+    r.inWin=inWin;hist.push(r)});
+  let rem=Math.max(0,tot-usedAll),remF=g2?Math.max(0,L.EF.g2F-usedF):Infinity;
+  const now=S.now.map(e=>{const r=efEval(e,R);if(!r)return null;
+    if(g2&&!r.x.s2){r.block='第二組不含此項目';r.use=0;r.copay=0;r.self=r.pay+r.above;return r}
+    if(r.x.ei&&!g2){r.block='智慧科技輔具限第二組';r.use=0;r.copay=0;r.self=r.pay+r.above;return r}
+    if(r.free){r.use=0;r.copay=0;r.self=r.above;return r}
+    let can=Math.min(r.pay,rem,r.x.g==='F'?remF:Infinity);
+    r.use=can;rem-=can;if(r.x.g==='F'&&g2)remF-=can;
+    r.copay=r.x.ex?0:fl(can*pct/100);r.self=r.above+(r.pay-can);
+    // 最低使用年限、擇一
+    if(r.mode==='buy'&&r.x.yrs){const lim=new Date(Date.UTC(my-r.x.yrs,mm-1,1));
+      const dup=S.hist.find(h=>h.id===r.x.id&&(h.mode||BYID[h.id]?.m)!=='rent'&&h.d&&D(h.d)>lim);
+      if(dup)warn.push(`${r.x.c} ${r.x.n}：${dup.d} 已購置，未滿最低使用年限 ${r.x.yrs} 年，不得重複申請。`)}
+    if(r.x.pick){const other=[...S.hist,...S.now].find(h=>h!==e&&h.id&&h.id!==r.x.id&&BYID[h.id]?.pick===r.x.pick);
+      if(other)warn.push(`${r.x.c} 與 ${other.id} 屬同一擇一群組（${r.x.pick}），同一處／同一人最低使用年限內僅能擇一，請確認。`)}
+    return r});
+  const useNow=now.reduce((s,r)=>s+(r?.use||0),0);
+  return {g2,tot,pct,start,end,usedHist:usedAll,usedF,hist,now,useNow,rem:tot-usedAll-useNow,
+    copay:now.reduce((s,r)=>s+(r?.copay||0),0),self:now.reduce((s,r)=>s+(r?.self||0),0),warn};
+}
+
+// ===== 畫面
+function meter(t,used,cap,over,extra){
+  const sc=Math.max(cap,used+over)||1,pc=v=>(v/sc*100).toFixed(2)+'%';
+  return `<div class="meter"><div class="t"><span>${t}</span><b class="num ${over?'bad':''}">${fmt(used)}／${fmt(cap)}${over?`（超 ${fmt(over)}）`:''}</b></div>
+   <div class="mbar"><span class="u" style="width:${pc(Math.min(used,cap))}"></span><span style="flex:1"></span><span class="o" style="width:${pc(over)}"></span></div>${extra?`<small>${extra}</small>`:''}</div>`;
+}
+function suggest(r){
+  const s=[],lv=S.lv;
+  if(S.fw)s.push(['w',`聘外看／家庭幫傭：照顧及專業服務額度 30%（${fmt(r.bc.std)} 元），居家照顧服務 BA 碼不可用（到宅沐浴車除外），日照、家托、專業服務可用。`]);
+  const blk=r.bc.items.filter(i=>i.block);if(blk.length)s.push(['w',blk.map(i=>`${i.code}：${i.block}`).join('；')+'，以全額自費試算。']);
+  if(r.bc.over>0)s.push(['w',`照顧及專業服務超出額度 ${fmt(r.bc.over)} 元，要全額自付；可減少次數、改用喘息，或確認前幾個月剩餘額度（6 個月內可累積）後調整本月額度。`]);
+  else if(r.bc.items.length&&r.bc.rem>=195)s.push(['',`照顧及專業服務還剩 ${fmt(r.bc.rem)} 元，例如可再排基本日常照顧 BA02 ${Math.floor(r.bc.rem/195)} 次。`]);
+  if(r.d.items.length&&r.d.over)s.push(['w',`交通接送每月最多 ${Math.floor(r.d.quota/r.d.trip)} 趟（${fmt(r.d.quota)} 元），超出 ${fmt(r.d.over)} 元全額自付。`]);
+  if(r.g.items.length){if(S.fw&&!S.gap)s.push(['w','聘外看家庭只有外看無法照顧時可用喘息；未勾選條件，喘息以全額自費試算。']);
+    else if(r.g.over)s.push(['w',`喘息超出剩餘額度 ${fmt(r.g.over)} 元，全額自付。`]);
+    else s.push(['i',`本月用喘息 ${fmt(r.g.used)} 元，依此用量剩餘喘息額度約可用 ${Math.floor(r.g.quota/r.g.used)} 個月。`])}
+  const A=S.q;if(A.AA01&&A.AA02)s.push(['w','AA01 與 AA02 同月不得併計。']);
+  if(remote())s.push(['i',`${S.town}屬原民區：單位以原民區價格申報（本月約 ${fmt(r.claim+r.a.total)} 元），家屬負擔不變。`]);
+  const ef=r.ef;
+  if(ef.now.some(x=>x))s.push(['',`輔具／無障礙三年額度：已用 ${fmt(ef.usedHist)}，本次 ${fmt(ef.useNow)}，剩 ${fmt(Math.max(0,ef.rem))} 元（${ymd(ef.start)} 起算）。`]);
+  for(const w of ef.warn)s.push(['w',w]);
+  for(const n of ef.now)if(n&&n.block)s.push(['w',`${n.x.c}：${n.block}，以全額自費試算。`]);
+  if(S.efGroup===2&&(S.mon||thisMon())<L.EF.g2Start.slice(0,7))s.push(['w','第二組自 115 年 7 月 1 日起施行。']);
+  if(!s.length)s.push(['','填入每月數量後，這裡會顯示額度剩餘與提醒。']);
+  return s;
+}
+function setRow(tb,it,sh){
+  const tr=document.querySelector(`#${tb} tr[data-id="${it.x.id}"]`);if(!tr)return;
+  tr.querySelector('[data-co]').textContent=sh==='A'?fmt(it.amt):fmt(it.copay);
+  tr.querySelector('[data-sf]').textContent=sh==='A'?'':fmt(it.self);
+  tr.querySelector('[data-sf]').classList.toggle('bad',!!it.over);
+}
+function render(){
+  fromForm();
+  const r=calc();window.__r=r;
+  const lv=S.lv;
+  $('clsTip').textContent=`B、C、G ${L.PCT.BC[S.cls-1]}%；D ${r.d.pct}%；E、F ${L.PCT.EF[S.cls-1]}%`;
+  $('townTip').textContent=(remote()?'原民區（單位以原民區價申報）・':'')+`交通第${r.d.zone==4?'四':'二'}區`;
+  $('quotaTip').textContent=`標準 ${fmt(r.bc.std)} 元${S.fw?'（外看 30%）':''}；有累積時改這格`;
+  $('quota').placeholder=r.bc.std;
+  $('respTip').textContent=`全年 ${fmt(L.RESP[lv])} 元`;$('respLeft').placeholder=L.RESP[lv];
+  $('gapRow').hidden=!S.fw;
+  // 列：價格、代碼（依等級）、狀態
+  for(const tr of document.querySelectorAll('tr[data-id]')){
+    const x=BYID[tr.dataset.id],pr=x.g==='D'?{code:'DA01',p:r.d.trip}:priceOf(x,lv);
+    tr.querySelector('[data-code]').textContent=pr.code;
+    tr.querySelector('[data-price]').textContent=x.p||x.byLv||x.g==='D'?fmt(pr.p)+(x.half?'×50%':''):'';
+    const q=S.q[x.id]||0;tr.classList.toggle('on',q>0);tr.classList.toggle('off',!q);
+    let no='';if(x.g==='B'||x.g==='C'){if(S.fw&&x.home)no='外看不可用';if(x.lv&&(lv<x.lv[0]||lv>x.lv[1]))no=`限 ${x.lv[0]}–${x.lv[1]} 級`}
+    if(x.g==='G'&&S.fw&&!S.gap)no='外看條件未符';
+    tr.classList.toggle('no',!!no);tr.querySelector('[data-tag]').innerHTML=no?`<span class="tag">${no}</span>`:(x.half?'<span class="tag">一半自費</span>':'');
+    if(!q){tr.querySelector('[data-co]').textContent='';tr.querySelector('[data-sf]').textContent=''}
+  }
+  // 只顯示已安排時，空的分組標題也收起
+  for(const g of document.querySelectorAll('tr.gr')){let n=g.nextElementSibling,on=false;while(n&&!n.classList.contains('gr')){if(n.classList.contains('on'))on=true;n=n.nextElementSibling}g.classList.toggle('off',!on)}
+  for(const it of r.bc.items)setRow('tBC',it);for(const it of r.d.items)setRow('tD',it);for(const it of r.g.items)setRow('tG',it);for(const it of r.a.items)setRow('tA',it,'A');
+  $('stBC').textContent=`額度 ${fmt(r.bc.quota)}｜已用 ${fmt(r.bc.used)}｜剩 ${fmt(r.bc.rem)}`+(r.bc.over?`｜超額 ${fmt(r.bc.over)}`:'');
+  $('stD').textContent=`苗栗第${r.d.zone==4?'四':'二'}區：每趟 ${fmt(r.d.trip)}｜額度 ${fmt(r.d.quota)}（最多 ${Math.floor(r.d.quota/r.d.trip)} 趟）｜部分負擔 ${r.d.pct}%`;
+  $('dNote').textContent='就醫（含復健、透析）交通接送；每月最高補助 4 次（來回 8 趟）。日照接送請用 B 碼的 BD03。';
+  $('stG').textContent=`剩餘喘息 ${fmt(r.g.quota)}｜本月 ${fmt(r.g.used)}`;
+  $('stA').textContent=`本月 ${fmt(r.a.total)}`+(remote()?'（原民區價）':'');
+  // E、F
+  const ef=r.ef;
+  $('stEF').textContent=`${ef.g2?'第二組':'第一組'} ${fmt(ef.tot)}｜已用 ${fmt(ef.usedHist)}｜本次 ${fmt(ef.useNow)}｜剩 ${fmt(Math.max(0,ef.rem))}｜${ymd(ef.start)}～${ymd(new Date(ef.end-864e5))}`;
+  for(const tr of document.querySelectorAll('#tHist tr[data-i]')){const h=ef.hist[+tr.dataset.i];tr.querySelector('[data-o=use]').innerHTML=h?(h.inWin?fmt(h.use):'<span class="tag">不在三年內</span>'):''}
+  for(const tr of document.querySelectorAll('#tNow tr[data-i]')){const n=ef.now[+tr.dataset.i];
+    tr.querySelector('[data-o=use]').textContent=n?fmt(n.use):'';tr.querySelector('[data-o=co]').innerHTML=n?(n.x.ex||n.free?'<span class="tag g">免負擔</span>':fmt(n.copay)):'';
+    const sf=tr.querySelector('[data-o=sf]');sf.textContent=n?fmt(n.self):'';sf.classList.toggle('bad',!!(n&&n.self))}
+  // 摘要
+  $('kPay').textContent=fmt(r.pay);$('kGov').textContent=fmt(r.gov);$('kOver').textContent=fmt(r.over);$('kOver').classList.toggle('bad',r.over>0);
+  $('kEF').textContent=fmt(ef.copay+ef.self);$('kA').textContent=fmt(r.a.total);
+  $('meters').innerHTML=meter('照顧及專業服務（月）',r.bc.used,r.bc.quota,r.bc.over)+meter(`交通接送（月，第${r.d.zone==4?'四':'二'}區）`,r.d.used,r.d.quota,r.d.over)
+    +meter('喘息（今年剩餘）',r.g.used,r.g.quota,r.g.over)+meter(`輔具／無障礙（三年，${ef.g2?'第二組':'第一組'}）`,ef.usedHist+ef.useNow,ef.tot,Math.max(0,-ef.rem),ef.g2?`其中無障礙 F 已用 ${fmt(ef.usedF)}／${fmt(L.EF.g2F)}`:'');
+  $('sug').innerHTML=suggest(r).map(([c,t])=>`<li class="${c}">${t}</li>`).join('');
+  document.querySelector('.content').classList.toggle('only',$('only').checked);
+  DB.cases[S.id]=S;DB.cur=S.id;save();
+  const o=$('caseSel').selectedOptions[0];if(o)o.textContent=S.nm||'（未命名個案）';
+}
+
+// ===== 事件
+$('frm').addEventListener('input',render);
+document.querySelector('.content').addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset.q){const v=Math.max(0,Math.floor(+t.value||0));if(v)S.q[t.dataset.q]=v;else delete S.q[t.dataset.q]}
+  if(t.dataset.w){const w=Math.min(7,Math.max(0,Math.floor(+t.value||0)));if(w)S.w[t.dataset.w]=w;else delete S.w[t.dataset.w];
+    const m=L.WEEK[w];const qi=document.querySelector(`[data-q="${t.dataset.w}"]`);qi.value=m||'';if(m)S.q[t.dataset.w]=m;else delete S.q[t.dataset.w]}
+  const tr=t.closest('tr[data-k]');
+  if(tr&&t.dataset.f){const arr=tr.dataset.k==='hist'?S.hist:S.now,e0=arr[+tr.dataset.i],f=t.dataset.f;
+    if(f==='id'){e0.id=t.value;const x=BYID[t.value];e0.mode=x?(x.m==='both'?'buy':x.m):'buy';e0.price='';e0.mo=1;efTables()}
+    else if(f==='mode'){e0.mode=t.value;efTables()}
+    else e0[f]=t.value===''?'':(f==='d'?t.value:+t.value)}
+  render();
+});
+document.querySelector('.content').addEventListener('change',e=>{if(e.target.dataset.f==='id'||e.target.dataset.f==='mode')render()});
+document.querySelector('.content').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const tr=b.closest('tr');
+  (tr.dataset.k==='hist'?S.hist:S.now).splice(+tr.dataset.i,1);efTables();render()});
+$('addHist').addEventListener('click',()=>{S.hist.push({d:'',id:'',mode:'buy',q:1,mo:1,price:''});efTables();render()});
+$('addNow').addEventListener('click',()=>{S.now.push({id:'',mode:'buy',q:1,mo:1,price:''});efTables();render()});
+$('only').addEventListener('change',render);
+$('caseSel').addEventListener('change',e=>{DB.cur=e.target.value;S=DB.cases[DB.cur];toForm();render()});
+$('caseNew').addEventListener('click',()=>{const c=blank();DB.cases[c.id]=c;DB.cur=c.id;S=c;caseList();toForm();render();$('nm').focus()});
+$('caseCopy').addEventListener('click',()=>{const c={...JSON.parse(JSON.stringify(S)),id:blank().id,nm:(S.nm||'個案')+'（複製）'};DB.cases[c.id]=c;DB.cur=c.id;S=c;caseList();toForm();render()});
+$('caseDel').addEventListener('click',()=>{if(!confirm(`刪除個案「${S.nm||'未命名'}」？刪除後無法復原（除非有匯出備份）。`))return;
+  delete DB.cases[S.id];if(!Object.keys(DB.cases).length){const c=blank();DB.cases[c.id]=c}
+  DB.cur=Object.keys(DB.cases)[0];S=DB.cases[DB.cur];caseList();toForm();render()});
+$('exp').addEventListener('click',()=>{const b=new Blob([JSON.stringify(DB,null,1)],{type:'application/json'});const a=document.createElement('a');
+  a.href=URL.createObjectURL(b);a.download=`長照計算機備份_${today()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)});
+$('impBtn').addEventListener('click',()=>$('imp').click());
+$('imp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;
+  try{const d=JSON.parse(await f.text());if(!d.cases)throw 0;const n=Object.keys(d.cases).length;
+    if(!confirm(`匯入 ${n} 個個案？同代號的個案會被備份檔覆蓋，其他個案保留。`))return;
+    Object.assign(DB.cases,d.cases);DB.cur=d.cur&&DB.cases[d.cur]?d.cur:Object.keys(DB.cases)[0];S=DB.cases[DB.cur];caseList();toForm();render()}
+  catch(err){alert('檔案格式不正確，請選擇本計算機匯出的備份檔。')}e.target.value=''});
+
+function summary(r){
+  const ln=it=>`- ${it.code} ${it.name} ${fmt(it.p)}×${it.q}：部分負擔 ${fmt(it.copay)}，自費 ${fmt(it.self)}`;
+  return [`【長照照顧計畫試算】${S.nm||''} ${S.mon} 第 ${S.lv} 級・第${['','一','二','三'][S.cls]}類・${S.town}${S.fw?'・聘外看':''}`,
+    `家屬每月自付 ${fmt(r.pay)} 元（部分負擔 ${fmt(r.copay)}＋自費 ${fmt(r.self)}）；政府給付 ${fmt(r.gov)} 元`,
+    ...r.bc.items.map(ln),...r.d.items.map(ln),...r.g.items.map(ln),
+    ...(r.ef.now.some(x=>x)?[`輔具／無障礙本次：扣額度 ${fmt(r.ef.useNow)}，部分負擔 ${fmt(r.ef.copay)}，自費 ${fmt(r.ef.self)}；三年剩 ${fmt(Math.max(0,r.ef.rem))}`]:[]),
+    ...(r.a.items.length?[`A 碼：${r.a.items.map(i=>i.code+'×'+i.q).join('、')}，${fmt(r.a.total)} 元`]:[]),
+    '※ 試算僅供參考，以照管中心核定之照顧計畫為準'].join('\n');
+}
+$('copy').addEventListener('click',async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(summary(window.__r));b.textContent='已複製'}catch(err){b.textContent='無法複製'}setTimeout(()=>b.textContent='複製結果',1800)});
+$('prt').addEventListener('click',()=>{const r=window.__r,[y,m]=S.mon.split('-'),d=new Date();
+  const tb=(t,items)=>items.length?`<h3>${t}</h3><table><tr><th>代碼</th><th>項目</th><th>單價</th><th>數量</th><th>扣額度</th><th>部分負擔</th><th>自費</th></tr>${items.map(i=>`<tr><td>${i.code}</td><td>${esc(i.name)}</td><td class="r">${fmt(i.p)}</td><td class="r">${i.q}</td><td class="r">${fmt(i.used)}</td><td class="r">${fmt(i.copay)}</td><td class="r">${fmt(i.self)}</td></tr>`).join('')}</table>`:'';
+  const efNow=r.ef.now.filter(Boolean);
+  $('ps').innerHTML=`<h1>長期照顧服務照顧計畫費用試算單</h1><p class="org">${CENTER.name}</p>
+  <div class="meta"><span>個案：${esc(S.nm)||'＿＿＿＿＿＿'}</span><span>計畫月份：${+y-1911} 年 ${+m} 月</span><span>長照需要等級：第 ${S.lv} 級</span>
+  <span>身分別：第${['','一','二','三'][S.cls]}類</span><span>居住地：苗栗縣${S.town==='其他'?'以外':S.town}</span><span>${S.fw?'聘僱外籍看護工／家庭幫傭':''}</span></div>
+  ${tb(`照顧及專業服務（B、C 碼）額度 ${fmt(r.bc.quota)} 元`,r.bc.items)}${tb(`交通接送（D 碼）苗栗第${r.d.zone==4?'四':'二'}區，額度 ${fmt(r.d.quota)} 元`,r.d.items)}${tb(`喘息（G 碼）剩餘額度 ${fmt(r.g.quota)} 元`,r.g.items)}
+  ${efNow.length?`<h3>輔具及居家無障礙（E、F 碼）${r.ef.g2?'第二組':'第一組'}：三年 ${fmt(r.ef.tot)}，已用 ${fmt(r.ef.usedHist)}，本次後剩 ${fmt(Math.max(0,r.ef.rem))}</h3><table><tr><th>代碼</th><th>項目</th><th>租／購</th><th>數量×月數</th><th>實際單價</th><th>扣額度</th><th>部分負擔</th><th>自費</th></tr>${efNow.map(n=>`<tr><td>${n.x.c}</td><td>${esc(n.x.n)}</td><td>${n.mode==='rent'?'租賃':'購置'}</td><td class="r">${n.q}${n.mode==='rent'?'×'+n.mo:''}</td><td class="r">${fmt(n.price)}</td><td class="r">${fmt(n.use)}</td><td class="r">${fmt(n.copay)}</td><td class="r">${fmt(n.self)}</td></tr>`).join('')}</table>`:''}
+  <div class="tot"><span>政府給付（本月）<br><b>${fmt(r.gov)}</b> 元</span><span>家屬每月自付<br><b>${fmt(r.pay)}</b> 元</span><span>輔具／無障礙一次性自付<br><b>${fmt(r.ef.copay+r.ef.self)}</b> 元</span></div>
+  <ul><li>部分負擔依每單位價格 × 比率無條件捨去計算；超過額度部分全額自付，自費金額須經縣府核定。</li>${S.selfOther?`<li>含其他自費 ${fmt(S.selfOther)} 元／月。</li>`:''}<li>本試算僅供參考，實際以照管中心核定之照顧計畫為準。</li></ul>
+  <div class="sign"><span>試算日期：${d.getFullYear()-1911}/${d.getMonth()+1}/${d.getDate()}</span><span>個案管理員：＿＿＿＿＿＿</span><span>個案／家屬：＿＿＿＿＿＿</span></div>`;
+  print()});
+
+caseList();toForm();render();
+})();
+</script>
+</body>
+</html>
