@@ -8,9 +8,11 @@
 <style>
 /* 居家服務單人試算（新個案）。外觀同 index.html（日照單人版）；不和 index.html、multi.html 互連。
    規則（115-12-18 與使用者確認）：
-   - 價格、額度、部分負擔依 照顧組合代碼MEMO.pdf
+   - 價格、額度、部分負擔依 附表二、附表四、附表五（114-06-19 修正；資料夾內 PDF）
    - 部分負擔＝每次自付額（單價 × 比率，無條件捨去）× 次數；跨過額度上限的那一次＝額度內剩餘金額 × 比率捨去，其餘自付（同 multi.html）
-   - 家務協助、代購「共用」：一半扣額度（依比率部分負擔），另一半自費（MEMO：195 → 97、130 → 65）
+   - 家務協助 BA15、代購 BA16 含家人共用部分：只支付 50%（扣額度、依比率部分負擔），另 50% 自費（附表四；自費取整數 195 → 97、130 → 65，同 MEMO）
+   - 居家喘息為 GA09（2 小時 770 元，一天最多 10 小時）；GA01、GA02 已停用
+   - 到宅沐浴車 BA09、BA09a 限第 5–8 級；聘外看家庭可用（30% 額度）
    - 聘外籍看護／家庭幫傭：額度 30%，且不得用於居家照顧服務（BA 碼全額自費）；同月其他服務已用額度另填
    - AA 加給：填金額，直接撥給單位，不扣個案額度、不收部分負擔 */
 :root{--bg:#F7F5EE;--ink:#333;--mut:#7b7f72;--em:#3B6D11;--emd:#27500A;--lt:#97C459;--red:#ec6154;--line:#e4e1d6;--pan:#fff;--gr:#d9d6ca;--soft:#EAF3DE}
@@ -37,6 +39,7 @@ legend{font-size:15px;font-weight:600;color:#3d4535;display:flex;align-items:cen
 .stp{font-style:normal;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--em);color:#fff;font-size:12px;font-weight:600}
 .f{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:4px 12px;align-items:center;margin:0 0 8px}
 .f label{font-size:14px;line-height:1.35}
+.f.wide{grid-template-columns:minmax(0,1fr)}
 small,.f small{display:block;color:#8a8e80;font-size:12px}
 select,input[type=number],input[type=month],input[type=text]{font:15px "Noto Sans TC","Microsoft JhengHei","微軟正黑體",sans-serif;width:100%;min-height:36px;padding:4px 8px;border:1px solid var(--gr);border-radius:6px;background:#fff;color:var(--ink)}
 input[type=number]{text-align:right}
@@ -126,7 +129,7 @@ tr.tt td{font-weight:700;border-top:2px solid var(--line)}
 <body>
 <header class="top"><div class="wrap">
   <div><h1>象山居家服務計算機</h1><p>新服務對象初次試算：每月居家服務用量、部分負擔、超額自費與搭配建議</p></div>
-  <div class="src">價格、額度、部分負擔依照顧組合代碼 MEMO（長期照顧給付及支付基準）<br>建立日期：115 年 12 月 18 日（2026-12-18）</div>
+  <div class="src">依《長期照顧服務申請及給付辦法》114 年 6 月 19 日修正附表二（額度）、附表四（照顧組合）、附表五（部分負擔）<br>更新日期：115 年 12 月 18 日（2026-12-18）</div>
 </div></header>
 
 <main><div class="wrap main">
@@ -141,6 +144,8 @@ tr.tt td{font-weight:700;border-top:2px solid var(--line)}
     <div class="f"><label for="cls">長照身分別<small id="clsTip"></small></label>
       <select id="cls"><option value="1">第一類</option><option value="2">第二類</option><option value="3">第三類</option></select></div>
     <label class="chk"><input type="checkbox" id="fw"> 有聘僱外籍看護／家庭幫傭</label>
+    <label class="chk" id="gapRow" hidden><input type="checkbox" id="gap"> 外看無法照顧：空窗 30 天以上，或第 7–8 級外看休假（可用喘息）</label>
+    <div class="f wide"><label for="area">居住地區<small>附表六偏鄉地區，選到時單位以偏鄉價申報</small></label><select id="area"></select></div>
     <div class="f"><label for="other">本月其他服務已用額度<small>日照、專業服務等，和居服共用同一筆額度</small></label><input type="number" id="other" min="0" step="10" inputmode="numeric"></div>
   </fieldset>
   <fieldset><legend><i class="stp">2</i>居家服務安排</legend>
@@ -152,8 +157,7 @@ tr.tt td{font-weight:700;border-top:2px solid var(--line)}
   </fieldset>
   <details class="more"><summary><i class="stp">3</i>其他：喘息、AA 加給、自費</summary>
   <fieldset><legend>居家喘息（另一筆年度額度）</legend>
-    <div class="f"><label for="ga1">居家喘息全日 GA01（次／月）<small>2,310 元／次</small></label><input type="number" id="ga1" min="0" inputmode="numeric"></div>
-    <div class="f"><label for="ga2">居家喘息半日 GA02（次／月）<small>1,155 元／次</small></label><input type="number" id="ga2" min="0" inputmode="numeric"></div>
+    <div class="f"><label for="ga9">居家喘息 GA09（單位／月）<small>每 2 小時 1 單位 770 元，一天最多 5 單位（10 小時）</small></label><input type="number" id="ga9" min="0" inputmode="numeric"></div>
     <div class="f"><label for="respLeft">今年剩餘喘息額度<small id="respTip"></small></label><input type="number" id="respLeft" min="0" step="10" inputmode="numeric"></div>
   </fieldset>
   <fieldset><legend>單位收入與自費</legend>
@@ -183,11 +187,12 @@ tr.tt td{font-weight:700;border-top:2px solid var(--line)}
   <details class="pan foot"><summary>計算規則與注意事項</summary><ul>
     <li>部分負擔＝每次自付額 × 次數；每次自付額＝單價 × 比率（第一類 0%、第二類 5%、第三類 16%），小數點以下無條件捨去。</li>
     <li>額度不足時，依畫面上服務項目由上往下扣（先扣「其他服務已用額度」）；跨過額度上限的那一次，額度內剩餘金額 × 比率捨去收部分負擔，其餘全額自付。實際扣抵順序以照顧計畫為準。</li>
-    <li>家務協助（BA15-2）、代購代領代送（BA16-2）為「共用」時，一半扣額度並依比率部分負擔，另一半自費（195 元 → 自費 97 元、130 元 → 自費 65 元）。</li>
-    <li>聘僱外籍看護或家庭幫傭者，照顧及專業服務額度為 30%，且不得用於居家照顧服務，居服 BA 碼以全額自費試算；居家喘息依 MEMO 限第 7–8 級，請向照管專員確認。</li>
+    <li>家務協助 BA15 若為個案與家人共用的區域、代購代領代送 BA16 若含家人物品，政府只支付 50%（扣額度並依比率部分負擔），另 50% 自費（195 元 → 自費 97 元、130 元 → 自費 65 元）。個案使用的臥室、浴室不算共用區域。BA16 距離超過 5 公里的費用自付。</li>
+    <li>到宅沐浴車 BA09、BA09a 限第 5–8 級；居家喘息 GA09 每 2 小時 1 單位，一天最多 10 小時。</li>
+    <li>聘僱外籍看護或家庭幫傭者，照顧及專業服務額度為 30%，限用於專業服務、到宅沐浴車（BA09、BA09a）等，其餘居服 BA 碼以全額自費試算。喘息：外看無法照顧的空窗期達 30 天以上，或第 7–8 級外看短暫休假（不受 30 天限制）時可申請。</li>
     <li>喘息服務額度以年計（第 2–6 級 32,340 元、第 7–8 級 48,510 元），與照顧額度不能流用。</li>
     <li>AA 加給（如夜間、例假日等）由政府直接撥給單位，不扣個案額度、家屬不用付，只計入單位收入。</li>
-    <li>偏鄉地區支付價格本計算機未納入；個案扣額度與部分負擔仍以一般價格計算。</li>
+    <li>居住地區屬附表六偏鄉地區（原民區、離島）時，單位以原民區或離島支付價格申報（如 BA01 310 元），政府撥付隨之提高；個案扣額度與部分負擔仍以一般價格計算。居家喘息 GA09 偏鄉價 925 元。</li>
     <li>自費項目須經地方主管機關核定。試算結果僅供參考。</li>
   </ul></details>
 </section>
@@ -195,7 +200,7 @@ tr.tt td{font-weight:700;border-top:2px solid var(--line)}
 <div id="ps"></div>
 
 <script>
-// 長照給付標準調整時，改這一段（依 照顧組合代碼MEMO.pdf）
+// 長照給付標準調整時，改這一段（依 附表二、附表四、附表五，114-06-19 修正）
 const CENTER={name:'社團法人苗栗縣頭屋鄉象山社區發展協會附設苗栗縣私立象山社區長照機構',short:'象山社區長照機構',phone:'037-252256'};
 const QUOTA={2:10020,3:15460,4:18580,5:24100,6:28070,7:32090,8:36180};
 const RESP=l=>l>=7?48510:32340;
@@ -204,13 +209,27 @@ const CLS={1:'低收入戶',2:'中低收入戶',3:'一般戶'};
 // [代碼, 名稱, 單價, 常用(顯示在上面), 共用(一半自費)]
 const BA=[
  ['BA01','基本身體清潔',260,1],['BA02','基本日常照顧（30 分鐘）',195,1],['BA05','餐食照顧',310,1],['BA07','協助沐浴及洗頭',325,1],
- ['BA15-1','家務協助（自用，30 分鐘）',195,1],['BA13','陪同外出（30 分鐘）',195,1],['BA14','陪同就醫（1.5 小時）',685,1],['BA20','陪伴服務（30 分鐘）',175,1],
- ['BA03','測量生命跡象',35],['BA04','協助餵食或灌食',130],['BA08','足部護理',500],['BA09','到宅沐浴車第一型',2200],['BA09a','到宅沐浴車第二型',2500],
- ['BA10','翻身拍背',155],['BA11','肢體關節活動',195],['BA12','協助上（下）樓梯',130],['BA15-2','家務協助（共用，30 分鐘）',195,0,1],
- ['BA16-1','代購代領代送（自用）',130],['BA16-2','代購代領代送（共用）',130,0,1],['BA17a','人工氣道管內分泌抽吸',75],['BA17b','口鼻抽吸',65],
- ['BA17c','管路清潔（尿管、鼻胃管）',50],['BA17d','甘油球通便、血糖機驗血糖',50],['BA17e','依指示置入藥盒',50],
+ ['BA15-1','家務協助（個案本身所需，30 分鐘）',195,1],['BA13','陪同外出（30 分鐘）',195,1],['BA14','陪同就醫（1.5 小時）',685,1],['BA20','陪伴服務（30 分鐘）',175,1],
+ ['BA03','測量生命跡象',35],['BA04','協助餵食或灌食',130],['BA08','足部護理',500],['BA09','到宅沐浴車第一型（第 5–8 級）',2200],['BA09a','到宅沐浴車第二型（第 5–8 級，有管路等）',2500],
+ ['BA10','翻身拍背',155],['BA11','肢體關節活動',195],['BA12','協助上（下）樓梯',130],['BA15-2','家務協助（含家人共用區域，付 50%）',195,0,1],
+ ['BA16-1','代購代領代送（個案本身所需，5 公里內）',130],['BA16-2','代購代領代送（含家人物品，付 50%）',130,0,1],['BA17a','人工氣道管內分泌抽吸',75],['BA17b','口鼻抽吸',65],
+ ['BA17c','管路清潔（尿管、鼻胃管）',50],['BA17d1','血糖機驗血糖',50],['BA17d2','甘油球通便',50],['BA17e','依指示置入藥盒',50],
  ['BA18','安全看視（30 分鐘，失智、心智）',200],['BA22','巡視服務（3 趟／天計 1 次）',130],['BA23','協助洗頭',200],['BA24','協助排泄',220]];
-const GA={GA01:2310,GA02:1155};
+// 原民區或離島支付價格（附表四；單位以偏鄉價申報，個案扣額度與部分負擔仍用一般價格）
+const $=id=>document.getElementById(id);
+const RP={"BA01":310,"BA02":235,"BA03":40,"BA04":155,"BA05":370,"BA07":385,"BA08":600,"BA09":2640,"BA09a":3000,"BA10":190,"BA11":235,"BA12":155,"BA13":235,"BA14":825,"BA15-1":235,"BA15-2":235,"BA16-1":155,"BA16-2":155,"BA17a":90,"BA17b":80,"BA17c":60,"BA17d1":60,"BA17d2":60,"BA17e":60,"BA18":240,"BA20":210,"BA22":160,"BA23":240,"BA24":265};
+const GA={GA09:770},GARP={GA09:925};
+// 聘外看可用 30% 額度的居服項目：到宅沐浴車
+const FW_OK=['BA09','BA09a'];
+const AREAS=[
+ ['原民區',[['新北市','烏來區'],['桃園市','復興區'],['新竹縣','五峰鄉 尖石鄉 關西鎮'],['苗栗縣','泰安鄉 南庄鄉 獅潭鄉'],['臺中市','和平區'],['南投縣','仁愛鄉 信義鄉 魚池鄉'],['嘉義縣','阿里山鄉'],['高雄市','那瑪夏區 桃源區 茂林區'],
+  ['屏東縣','三地門鄉 霧臺鄉 瑪家鄉 泰武鄉 來義鄉 春日鄉 獅子鄉 牡丹鄉 滿州鄉'],['宜蘭縣','大同鄉 南澳鄉'],
+  ['花蓮縣','秀林鄉 萬榮鄉 卓溪鄉 花蓮市 吉安鄉 新城鄉 壽豐鄉 鳳林鎮 光復鄉 豐濱鄉 瑞穗鄉 玉里鎮 富里鄉'],
+  ['臺東縣','海端鄉 延平鄉 金峰鄉 達仁鄉 蘭嶼鄉 臺東市 卑南鄉 大武鄉 太麻里鄉 東河鄉 鹿野鄉 池上鄉 成功鎮 關山鎮 長濱鄉']]],
+ ['離島',[['屏東縣','琉球鄉'],['臺東縣','綠島鄉'],['澎湖縣','馬公市 湖西鄉 白沙鄉 西嶼鄉 望安鄉 七美鄉'],['金門縣','金城鎮 金寧鄉 金沙鎮 烈嶼鄉 金湖鎮 烏坵鄉'],['連江縣','南竿鄉 北竿鄉 莒光鄉 東引鄉']]]];
+{const g=new Map();for(const [,cs] of AREAS)for(const [c,ts] of cs)g.set(c,[...(g.get(c)||[]),...ts.split(' ')]);
+$('area').innerHTML='<option value="">一般地區（非偏鄉地區）</option>'+[...g].map(([c,ts])=>`<optgroup label="${c}（偏鄉地區）">`+ts.map(t=>`<option value="${c}${t}">${c}${t}</option>`).join('')+'</optgroup>').join('');}
+
 const WK=[0,5,10,15,19,23,27,31]; // 每週天數 → 每月次數（中心慣例）
 // 常用組合（範例，可再改）：{代碼:[每週天數,每天次數]}
 const COMBO=[
@@ -220,15 +239,15 @@ const COMBO=[
  ['陪同就醫每月 2 次',{BA14:[0,0,2]}],
  ['清空',{}]];
 
-const $=id=>document.getElementById(id);
+const dc=c=>c.replace(/-\d$/,''); // 畫面顯示代碼：BA15-1／BA15-2 都是 BA15
 const fmt=n=>Math.round(n).toLocaleString('zh-TW');
 const fl=x=>Math.floor(x+1e-9);
 const KEY='home-calc-v1';
 const nextMon=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
-const DEF={lv:5,cls:3,fw:false,other:0,ga1:0,ga2:0,respLeft:32340,aa:0,selfM:0,sv:{}};
+const DEF={lv:5,cls:3,fw:false,gap:false,area:'',other:0,ga9:0,respLeft:32340,aa:0,selfM:0,sv:{}};
 
 $('lv').innerHTML=[2,3,4,5,6,7,8].map(l=>`<option value="${l}">第 ${l} 級</option>`).join('');
-const row=([c,n,p,,sh])=>`<div class="sv" data-c="${c}"><div class="nm"><b>${n}</b><small>${c}・${fmt(p)} 元${sh?'（一半自費）':''}</small></div>
+const row=([c,n,p,,sh])=>`<div class="sv" data-c="${c}"><div class="nm"><b>${n}</b><small>${dc(c)}・${fmt(p)} 元</small></div>
  <input type="number" min="0" max="7" inputmode="numeric" data-k="w" aria-label="${c} 每週天數"><input type="number" min="0" inputmode="numeric" data-k="d" aria-label="${c} 每天次數"><input type="number" min="0" inputmode="numeric" data-k="m" aria-label="${c} 每月次數"></div>`;
 $('svMain').innerHTML=BA.filter(b=>b[3]).map(row).join('');
 $('svMore').innerHTML=BA.filter(b=>!b[3]).map(row).join('');
@@ -243,12 +262,12 @@ function read(){
     const o={w:Math.min(7,g('w')),d:g('d'),m:g('m'),man:m.classList.contains('man')};
     if(o.w||o.m)sv[r.dataset.c]=o;
   }
-  return {nm:$('nm').value.trim(),mon:$('mon').value||nextMon(),lv:+$('lv').value,cls:+$('cls').value,fw:$('fw').checked,other:n('other'),
-    ga1:n('ga1'),ga2:n('ga2'),respLeft:n('respLeft'),aa:n('aa'),selfM:n('selfM'),sv};
+  return {nm:$('nm').value.trim(),mon:$('mon').value||nextMon(),lv:+$('lv').value,cls:+$('cls').value,fw:$('fw').checked,gap:$('gap').checked,area:$('area').value,other:n('other'),
+    ga9:n('ga9'),respLeft:n('respLeft'),aa:n('aa'),selfM:n('selfM'),sv};
 }
 function write(p){
-  for(const k of ['lv','cls','other','ga1','ga2','respLeft','aa','selfM'])$(k).value=p[k]||(k==='lv'||k==='cls'?p[k]:'');
-  $('fw').checked=!!p.fw;if(p.mon)$('mon').value=p.mon;
+  for(const k of ['lv','cls','other','ga9','respLeft','aa','selfM'])$(k).value=p[k]||(k==='lv'||k==='cls'?p[k]:'');
+  $('fw').checked=!!p.fw;$('gap').checked=!!p.gap;$('area').value=p.area||'';if(p.mon)$('mon').value=p.mon;
   for(const r of document.querySelectorAll('.sv')){
     const o=(p.sv||{})[r.dataset.c],[w,d,m]=['w','d','m'].map(k=>r.querySelector(`[data-k=${k}]`));
     w.value=o&&o.w?o.w:'';d.value=o&&o.w?(o.d||1):'';m.value=o&&o.m?o.m:'';m.classList.toggle('man',!!(o&&o.man));
@@ -261,7 +280,7 @@ function alloc(items,cap,pct,blocked){
   for(const it of items){
     const q=it.qty,u=it.qp; // u：每次扣額度的金額
     let n=0,part=0;
-    if(!blocked){n=Math.min(q,Math.floor(rem/u+1e-9));rem-=n*u;if(n<q&&rem>0){part=rem;rem=0}}
+    if(!(blocked===true||(blocked&&blocked(it)))){n=Math.min(q,Math.floor(rem/u+1e-9));rem-=n*u;if(n<q&&rem>0){part=rem;rem=0}}
     it.cov=n;it.part=part;it.used=n*u+part;
     it.copay=n*fl(u*pct/100)+fl(part*pct/100);
     it.over=q*u-it.used;
@@ -273,25 +292,31 @@ function calc(p){
   const oth=Math.min(p.other,quota),avail=quota-oth;
   const items=BA.filter(b=>p.sv[b[0]]&&p.sv[b[0]].m>0).map(([code,name,price,,sh])=>({code,name,price,sh:!!sh,qty:p.sv[code].m,
     qp:sh?price/2:price,shSelf:sh?Math.floor(price/2):0}));
-  const remAfter=alloc(items,avail,pct,p.fw);
-  for(const it of items){if(p.fw){it.over=it.qty*it.price;it.shSelf=0}it.self=it.over+it.shSelf*it.qty} // 外看：居服全額自費
-  const respBlocked=p.fw&&p.lv<7;
-  const resp=[['GA01','居家喘息（全日）',GA.GA01,p.ga1],['GA02','居家喘息（半日）',GA.GA02,p.ga2]].filter(x=>x[3]>0)
+  const fwNo=it=>!FW_OK.includes(it.code); // 外看：只有到宅沐浴車可用額度，其餘居服全額自費
+  const lvNo=it=>FW_OK.includes(it.code)&&p.lv<5; // 到宅沐浴車限第 5–8 級
+  const no=it=>(p.fw&&fwNo(it))||lvNo(it);
+  const remAfter=alloc(items,avail,pct,no);
+  for(const it of items){if(no(it)){it.over=it.qty*it.price;it.shSelf=0}it.self=it.over+it.shSelf*it.qty}
+  const respBlocked=p.fw&&!p.gap;
+  const resp=[['GA09','居家喘息（2 小時）',GA.GA09,p.ga9]].filter(x=>x[3]>0)
     .map(([code,name,price,qty])=>({code,name,price,qty,qp:price,shSelf:0}));
   alloc(resp,p.respLeft,pct,respBlocked);
   for(const it of resp)it.self=it.over;
   const S=a=>k=>a.reduce((s,x)=>s+x[k],0);
   const used=S(items)('used'),copay=S(items)('copay'),over=S(items)('over'),shSelf=items.reduce((s,x)=>s+x.shSelf*x.qty,0);
   const respUsed=S(resp)('used'),respCo=S(resp)('copay'),respOver=S(resp)('over');
+  const remote=!!p.area;
+  const claim=items.reduce((s,x)=>s+x.used*(remote?RP[x.code]/x.price:1),0)+resp.reduce((s,x)=>s+x.used*(remote?GARP[x.code]/x.price:1),0); // 偏鄉：單位按偏鄉價申報
   const gov=used-copay+respUsed-respCo;
+  const govClaim=claim-copay-respCo;
   const total=copay+respCo+over+shSelf+respOver+p.selfM;
-  return {p,pct,quota,oth,avail,remAfter,items,resp,used,copay,over,shSelf,respUsed,respCo,respOver,respBlocked,gov,total,
+  return {p,pct,remote,claim,govClaim,quota,oth,avail,remAfter,items,resp,used,copay,over,shSelf,respUsed,respCo,respOver,respBlocked,gov,total,
     overAll:over+respOver};
 }
 
 function suggest(r){
   const p=r.p,s=[];
-  if(p.fw)s.push(['w',`有聘外籍看護／家庭幫傭：照顧額度只有 30%（${fmt(r.quota)} 元），而且不能用在居家照顧服務，居服項目都以全額自費試算。`]);
+  if(p.fw)s.push(['w',`有聘外籍看護／家庭幫傭：照顧額度只有 30%（${fmt(r.quota)} 元），居服項目除到宅沐浴車（BA09、BA09a）外都以全額自費試算；額度可用在專業服務、到宅沐浴車等。`]);
   if(!r.items.length&&!r.resp.length){s.push(['',`還沒安排服務。本月可用額度 ${fmt(r.avail)} 元，可以先按上面的常用組合，再依需要改。`]);return s}
   if(!p.fw){
     if(r.over>0){
@@ -299,14 +324,15 @@ function suggest(r){
       s.push(['w',`照顧額度超出 ${fmt(r.over)} 元，這部分要全額自付。`+(big?`可減少「${big.name}」次數，或把超出的部分改用喘息額度。`:'')]);
     }else{
       const room=r.remAfter;
-      const opts=[['BA02',195,'基本日常照顧'],['BA15-1',195,'家務協助'],['BA20',175,'陪伴服務'],['BA07',325,'協助沐浴']].filter(o=>room>=o[1]);
+      const opts=[['BA02',195,'基本日常照顧'],['BA15',195,'家務協助'],['BA20',175,'陪伴服務'],['BA07',325,'協助沐浴']].filter(o=>room>=o[1]);
       if(opts.length)s.push(['',`還剩 ${fmt(room)} 元額度，可再加：`+opts.map(([c,pr,n])=>`${n} ${c} ${Math.floor(room/pr)} 次`).join('、')+`（剩餘額度 6 個月內可累積）。`]);
       else s.push(['',`額度幾乎用滿（剩 ${fmt(room)} 元），再加服務就會超額自費。`]);
     }
   }
   if(p.cls===1&&r.over>0)s.push(['i','第一類額度內不用部分負擔，但超出額度的部分仍要全額自付。']);
-  if(r.shSelf>0)s.push(['i',`共用的家務協助／代購有一半要自費，本月 ${fmt(r.shSelf)} 元；若只為個案本人服務，可改用自用（BA15-1、BA16-1）。`]);
-  if(r.respBlocked&&r.resp.length)s.push(['w','聘外籍看護且未達第 7 級，依 MEMO 居家喘息以全額自費試算，請向照管專員確認。']);
+  if(r.shSelf>0)s.push(['i',`家務協助／代購含家人共用的部分，政府只付 50%，另一半自費，本月 ${fmt(r.shSelf)} 元。個案的臥室、浴室不算共用區域。`]);
+  if(p.lv<5&&r.items.some(x=>FW_OK.includes(x.code)))s.push(['w','到宅沐浴車（BA09、BA09a）限第 5–8 級，目前以全額自費試算。']);
+  if(r.respBlocked&&r.resp.length)s.push(['w','聘外籍看護家庭只有在外看無法照顧時可用喘息（空窗 30 天以上，或第 7–8 級外看休假）；未勾選時喘息以全額自費試算。']);
   else if(r.respOver>0)s.push(['w',`喘息次數超過剩餘喘息額度，超出 ${fmt(r.respOver)} 元全額自付。`]);
   else if(r.respUsed>0)s.push(['i',`本月用喘息額度 ${fmt(r.respUsed)} 元，依此用量剩餘喘息額度約可用 ${Math.floor(p.respLeft/r.respUsed)} 個月。`]);
   if(p.aa)s.push(['i',`AA 加給 ${fmt(p.aa)} 元由政府直接撥給單位，家屬不用付。`]);
@@ -314,11 +340,11 @@ function suggest(r){
 }
 
 function lineRows(r){
-  const tr=(x,tag)=>`<tr><td data-l="項目">${x.name}${tag||''}</td><td data-l="代碼">${x.code}</td><td class="r num" data-l="單價">${fmt(x.price)}</td><td class="r num" data-l="次數">${x.qty}</td>
+  const tr=(x,tag)=>`<tr><td data-l="項目">${x.name}${tag||''}</td><td data-l="代碼">${dc(x.code)}</td><td class="r num" data-l="單價">${fmt(x.price)}</td><td class="r num" data-l="次數">${x.qty}</td>
    <td class="r num" data-l="額度內">${x.cov}${x.part?`＋${fmt(x.part)} 元`:''}</td><td class="r num" data-l="部分負擔">${fmt(x.copay)}</td><td class="r num ${x.over?'red':''}" data-l="自費">${fmt(x.self)}</td></tr>`;
   let h='';
   if(r.oth)h+=`<tr><td data-l="項目">其他服務已用額度</td><td data-l="代碼">—</td><td></td><td></td><td class="r num" data-l="額度內">${fmt(r.oth)} 元</td><td></td><td></td></tr>`;
-  h+=r.items.map(x=>tr(x,x.sh?'（一半自費）':'')).join('');
+  h+=r.items.map(x=>tr(x)).join('');
   h+=r.resp.map(x=>tr(x,'（喘息額度）')).join('');
   if(r.p.selfM)h+=`<tr><td data-l="項目">其他自費</td><td data-l="代碼">—</td><td></td><td></td><td></td><td></td><td class="r num" data-l="自費">${fmt(r.p.selfM)}</td></tr>`;
   h+=`<tr class="tt"><td data-l="項目">合計</td><td></td><td></td><td></td><td></td><td class="r num" data-l="部分負擔">${fmt(r.copay+r.respCo)}</td><td class="r num" data-l="自費合計">${fmt(r.overAll+r.shSelf+r.p.selfM)}</td></tr>`;
@@ -335,7 +361,8 @@ function render(){
   $('moreTip').textContent=moreN?`（已排 ${moreN} 項）`:'';
   for(const el of document.querySelectorAll('.sv'))el.classList.toggle('on',!!(p.sv[el.dataset.c]&&p.sv[el.dataset.c].m));
   $('tot').textContent=fmt(r.total);
-  $('gov').textContent=fmt(r.gov);$('govSub').textContent=p.aa?`另 AA 加給 ${fmt(p.aa)} 元撥給單位`:'';
+  $('gov').textContent=fmt(r.gov);$('govSub').textContent=[r.remote?`${p.area}：單位以偏鄉價申報，政府撥付 ${fmt(r.govClaim)} 元，家屬負擔不變`:'',p.aa?`另 AA 加給 ${fmt(p.aa)} 元撥給單位`:''].filter(Boolean).join('；');
+  $('gapRow').hidden=!p.fw;
   $('ovp').textContent=fmt(r.overAll);$('ovp').classList.toggle('bad',r.overAll>0);
   const baIn=r.items.filter(x=>!x.sh).reduce((s,x)=>s+x.used,0),shIn=r.items.filter(x=>x.sh).reduce((s,x)=>s+x.used,0);
   const usedAll=r.oth+baIn+shIn;
@@ -358,7 +385,7 @@ function summary(r){
     `照顧額度 ${fmt(r.quota)} 元`+(r.oth?`（其他服務已用 ${fmt(r.oth)} 元）`:'')+`，政府給付 ${fmt(r.gov)} 元`,
     `部分負擔 ${fmt(r.copay+r.respCo)} 元＋自費 ${fmt(r.overAll+r.shSelf+p.selfM)} 元`,
     `每月自付合計：${fmt(r.total)} 元`,
-    ...[...r.items,...r.resp].map(x=>`- ${x.code} ${x.name} ${x.price}×${x.qty}（額度內 ${x.cov}${x.part?'＋'+fmt(x.part)+' 元':''}）`),
+    ...[...r.items,...r.resp].map(x=>`- ${dc(x.code)} ${x.name} ${x.price}×${x.qty}（額度內 ${x.cov}${x.part?'＋'+fmt(x.part)+' 元':''}）`),
     ...(p.aa?[`AA 加給 ${fmt(p.aa)} 元（撥給單位）`]:[]),
     '※ 試算僅供參考，以照管中心核定之照顧計畫為準'].join('\n');
 }
@@ -393,12 +420,12 @@ $('prt').addEventListener('click',()=>{const r=window.__r,p=r.p,d=new Date(),[y,
   $('ps').innerHTML=`<h1>${CENTER.short}</h1><p class="org">${CENTER.name}</p><h2>居家服務費用試算單</h2>
   <div class="meta"><span>姓名：${p.nm?p.nm.replace(/[<>&]/g,''):'＿＿＿＿＿＿'}</span><span>試算月份：${+y-1911} 年 ${+m} 月</span>
   <span>長照需要等級：第 ${p.lv} 級</span><span>身分別：第${['','一','二','三'][p.cls]}類（部分負擔 ${r.pct}%）</span>
-  <span>照顧額度：${fmt(r.quota)} 元／月${p.fw?'（聘外籍看護）':''}</span><span>${r.oth?`其他服務已用額度：${fmt(r.oth)} 元`:''}</span></div>
+  <span>照顧額度：${fmt(r.quota)} 元／月${p.fw?'（聘外籍看護）':''}</span><span>${r.oth?`其他服務已用額度：${fmt(r.oth)} 元`:''}</span>${r.remote?`<span>居住地區：${p.area}（偏鄉地區）</span>`:''}</div>
   <table><thead><tr><th>項目</th><th>代碼</th><th>單價</th><th>次數</th><th>額度內</th><th>部分負擔</th><th>自費</th></tr></thead><tbody>${lineRows(r)}</tbody></table>
   <div class="tot"><span>政府給付 ${fmt(r.gov)} 元</span><span>家屬每月自付 <b>${fmt(r.total)}</b> 元</span></div>
   <ul><li>本試算僅供參考，實際費用以照管中心核定之照顧計畫及實際服務次數為準。</li>
   <li>部分負擔＝每次自付額（單價 × 比率，無條件捨去）× 次數；超出照顧額度的部分需全額自付。</li>
-  ${r.shSelf?'<li>家務協助、代購代領代送為共用時，一半由額度支付，另一半自費。</li>':''}</ul>
+  ${r.shSelf?'<li>家務協助、代購代領代送含家人共用部分，政府只支付 50%，另一半自費。</li>':''}</ul>
   <div class="sign"><span>試算日期：${d.getFullYear()-1911}/${d.getMonth()+1}/${d.getDate()}</span><span>承辦人：＿＿＿＿＿＿</span><span>聯絡電話：${CENTER.phone}</span></div>`;
   print()});
 
