@@ -1,27 +1,22 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
+<link rel="stylesheet" href="fonts/noto-sans-tc/noto-sans-tc.css">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>象山日照計算機</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE work tool for care staff and families: calm, exact, trustworthy
    IDEA a pharmacy-style label: the monthly 照顧額度 as a measured strip, every code priced like a dispensing slip
    PICTURE the quota strip filling segment by segment, overflow spilling past the quota line in red hatch, total self-pay large
    COLOUR white ground, emerald block header, pale pink for add-ons, black ink, red only for over-quota; night #04140d
-   TYPE 源泉圓體 TW (GenSen Rounded, subset): M body, B headings, H result figure; tabular numerals
+   TYPE 思源黑體 Noto Sans TC（本機字型檔），數字等寬
    LAYOUT laptop: inputs column left, result right; phone: title, result, inputs, with a slim sticky total */
-@font-face{font-family:"GenSen Rounded TW";src:url("fonts/GenSenRounded2TW-M.woff2") format("woff2");font-weight:400 600;font-display:swap}
-@font-face{font-family:"GenSen Rounded TW";src:url("fonts/GenSenRounded2TW-B.woff2") format("woff2");font-weight:700 800;font-display:swap}
-@font-face{font-family:"GenSen Rounded TW";src:url("fonts/GenSenRounded2TW-H.woff2") format("woff2");font-weight:900;font-display:swap}
 :root{color-scheme:light dark;--bg:light-dark(#fff,#04140d);--ink:light-dark(#0b0b0b,#e6f2ec);--mut:light-dark(#55615c,#9db3a8);--em:#00a86b;--emd:light-dark(#007a4e,#3fd69a);--pk:light-dark(#ffd6e0,#5a2a38);--pki:light-dark(#8a2440,#ffc2d1);--red:light-dark(#d62839,#ff5a67);--line:light-dark(#dfe6e2,#1d3a2d);--pan:light-dark(#f3f8f5,#0a2318);--gr:light-dark(#c9d3ce,#2f4a3e)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.6 "GenSen Rounded TW","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","Microsoft JhengHei","微軟正黑體","PingFang TC",sans-serif;overflow-x:clip}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .band{padding-block:clamp(20px,3vw,40px);padding-inline:max(4vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
@@ -55,7 +50,7 @@ legend{font-weight:700;font-size:15px;padding:0;margin-bottom:6px;color:var(--em
 .f label{font-size:15px;line-height:1.35;font-weight:500}
 .f small{display:block;color:var(--mut);font-size:13px}
 .f:has(#area){grid-template-columns:minmax(0,1fr);gap:6px}
-select,input[type=number],input[type=month]{font:16px "GenSen Rounded TW","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--gr);border-radius:8px;background:var(--bg);color:var(--ink)}
+select,input[type=number],input[type=month],input[type=text]{font:16px "Noto Sans TC","Microsoft JhengHei","微軟正黑體","PingFang TC",sans-serif;width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--gr);border-radius:8px;background:var(--bg);color:var(--ink)}
 input[type=number]{text-align:right;font-variant-numeric:tabular-nums}
 .chk{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px}
 .chk input{width:22px;height:22px;accent-color:var(--em)}
@@ -74,10 +69,12 @@ input[type=number]{text-align:right;font-variant-numeric:tabular-nums}
 
 <form class="pan" id="frm" autocomplete="off">
   <h2>個案資料</h2>
-  <fieldset><legend><label for="mon">試算月份</label></legend>
+  <fieldset><legend>基本資料</legend>
+    <div class="f"><label for="nm">姓名<small>只用於列印試算單，不會存檔</small></label><input type="text" id="nm" maxlength="20" placeholder="可不填"></div>
+    <label for="mon" style="display:block;font-size:15px;font-weight:500;margin:8px 0 4px">試算月份</label>
     <input type="month" id="mon" style="width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--gr);border-radius:8px;background:var(--bg);color:var(--ink)">
   </fieldset>
-  <fieldset><legend>核定資格</legend>
+  <fieldset><legend><i class="stp">1</i>核定資格</legend>
     <div class="f"><label for="lv">長照需要等級<small id="lvTip"></small></label><select id="lv"></select></div>
     <div class="f"><label for="cls">長照身分別<small id="clsTip"></small></label>
       <select id="cls"><option value="1">第一類</option><option value="2">第二類</option><option value="3">第三類</option></select></div>
@@ -85,27 +82,28 @@ input[type=number]{text-align:right;font-variant-numeric:tabular-nums}
     <div class="f"><label for="area">居住地區<small>附表六偏鄉地區，選到時以偏鄉價申報</small></label><select id="area"></select></div>
     <div class="f"><label for="other">本月其他服務已用額度<small>居家、專業服務等共用</small></label><input type="number" id="other" min="0" step="10" inputmode="numeric"></div>
   </fieldset>
-  <fieldset><legend>日間照顧（BB）</legend>
+  <fieldset><legend><i class="stp">2</i>服務安排</legend>
     <div class="auto" id="autoBox"><span id="autoTip"></span><button type="button" class="ap" id="autoBtn">改回建議方案</button></div>
     <label class="chk"><input type="checkbox" id="fillResp"> 每天全日使用（喘息全日自動補齊）</label>
     <div class="f"><label for="full">全日天數／月<small id="priceF"></small></label><input type="number" id="full" min="0" max="31" inputmode="numeric"></div>
     <div class="f"><label for="half">半日天數／月<small id="priceH"></small></label><input type="number" id="half" min="0" max="31" inputmode="numeric"></div>
-    <div class="f"><label for="trips">交通接送 BD03<small>每趟 115 元起，扣照顧額度</small></label><select id="trips"><option value="2">來回 2 趟</option><option value="1">單程 1 趟</option><option value="0">自行接送</option></select></div>
-    <div class="f"><label for="dist">住家到中心距離（公里）<small>未滿 11 公里每趟 115；每多 1 公里加 15（算補助）</small></label><input type="number" id="dist" min="0" step="0.1" inputmode="decimal"></div>
-    <div class="f"><label for="bath">協助沐浴 BD01（次／月）<small>200 元／次</small></label><input type="number" id="bath" min="0" inputmode="numeric"></div>
-    <div class="f"><label for="dinner">社區式晚餐 BD02（次／月）<small>150 元／次</small></label><input type="number" id="dinner" min="0" inputmode="numeric"></div>
+    <div class="f"><label for="trips">交通接送 BD03<small id="tripTip"></small></label><select id="trips"><option value="2">來回 2 趟</option><option value="1">單程 1 趟</option><option value="0">自行接送</option></select></div>
+    <div class="f"><label for="dist">住家到中心距離（公里）<small id="distTip"></small></label><input type="number" id="dist" min="0" step="0.1" inputmode="decimal"></div>
+    <div class="f"><label for="bath">協助沐浴 BD01（次／月）<small id="bathTip"></small></label><input type="number" id="bath" min="0" inputmode="numeric"></div>
+    <div class="f"><label for="dinner">社區式晚餐 BD02（次／月）<small id="dinTip"></small></label><input type="number" id="dinner" min="0" inputmode="numeric"></div>
   </fieldset>
+  <details class="more"><summary><i class="stp">3</i>其他：喘息、自費</summary>
   <fieldset><legend>喘息服務（另一筆年度額度）</legend>
-    <div class="f"><label for="gaF">日照中心喘息全日 GA03<small>1,250 元／日，含接送</small></label><input type="number" id="gaF" min="0" inputmode="numeric"></div>
-    <div class="f"><label for="gaH">日照中心喘息半日 GA04<small>625 元／半日，含接送</small></label><input type="number" id="gaH" min="0" inputmode="numeric"></div>
+    <div class="f"><label for="gaF">日照中心喘息全日 GA03<small id="gaFTip"></small></label><input type="number" id="gaF" min="0" inputmode="numeric"></div>
+    <div class="f"><label for="gaH">日照中心喘息半日 GA04<small id="gaHTip"></small></label><input type="number" id="gaH" min="0" inputmode="numeric"></div>
     <div class="f"><label for="respLeft">今年剩餘喘息額度<small id="respTip"></small></label><input type="number" id="respLeft" min="0" step="10" inputmode="numeric"></div>
   </fieldset>
   <fieldset><legend>中心自費項目</legend>
     <div class="f"><label for="selfDay">每到班日自費<small>如餐費、點心，依中心報核金額</small></label><input type="number" id="selfDay" min="0" inputmode="numeric"></div>
     <div class="f"><label for="selfMonth">每月固定自費<small>如尿布、活動材料</small></label><input type="number" id="selfMonth" min="0" inputmode="numeric"></div>
-  </fieldset>
-  <div class="btns"><button type="button" class="btn p" id="copy">複製試算結果</button><button type="button" class="btn" id="reset">回到範例</button></div>
-  <p class="sample">開啟時的數值為範例（第 5 級、第三類、來回接送），天數依建議方案自動帶入，請改成個案實際資料。</p>
+  </fieldset></details>
+  <div class="btns"><button type="button" class="btn p" id="prt">列印試算單</button><button type="button" class="btn" id="copy">複製試算結果</button><button type="button" class="btn" id="reset">重新試算</button></div>
+  <p class="sample">天數會依建議方案自動帶入，可直接修改。試算僅供參考，以照管中心核定的照顧計畫為準。</p>
 </form>
 
 <style>
@@ -172,9 +170,9 @@ td.muted{color:var(--mut);font-size:14px}
     <p class="foot" id="cmpSub" style="margin:-4px 0 10px"></p>
     <table class="stack"><thead><tr><th>方案</th><th>安排</th><th class="r">到班天數</th><th class="r">額度使用</th><th class="r">超額自費</th><th class="r">每月自付</th><th class="r">平均每天</th><th></th></tr></thead><tbody id="plans"></tbody></table>
   </div>
-  <div class="det"><h2>費用明細</h2>
+  <details class="det" open><summary><h2>費用明細</h2><span>（按標題可收起）</span></summary>
     <table class="stack"><thead><tr><th>項目</th><th>代碼</th><th class="r">單價</th><th class="r">數量</th><th class="r">額度內</th><th class="r">部分負擔</th><th class="r">超額自費</th></tr></thead><tbody id="lines"></tbody></table>
-  </div>
+  </details>
   <details class="foot"><summary>計算規則與注意事項</summary><ul>
     <li>部分負擔以每一單位價格乘比率後，小數點以下無條件捨去，再乘以數量（附表五備註）。</li>
     <li>交通接送 BD03 為 B 碼，扣「照顧及專業服務額度」，與日照共用同一筆額度；單程滿 11 公里起每多 1 公里每趟加 15 元，同樣算補助、扣額度。</li>
@@ -183,21 +181,26 @@ td.muted{color:var(--mut);font-size:14px}
     <li>居住地區屬附表六偏鄉地區（含 55 個原民區、18 個離島鄉鎮）時，中心以偏鄉地區支付價格申報，政府撥付隨之提高；個案扣額度與部分負擔仍以一般給付價格計算（給付辦法第 17 條及逐條說明）。</li>
     <li>喘息額度用於補充每月照顧額度不足的日子；依當月喘息用量估算剩餘喘息額度可維持幾個月。</li>
     <li>喘息服務為家庭照顧者支持服務，額度以年計（第 2–6 級 32,340 元、第 7–8 級 48,510 元），與照顧額度不能流用；聘外籍看護家庭能否使用請向照管專員確認。</li>
-    <li>字型：源泉圓體 TW（ButTaiwan，SIL Open Font License 1.1，授權全文見 fonts/OFL.txt），僅收錄本頁用字。</li>
     <li>自費項目須經地方主管機關核定。試算結果僅供參考，實際費用以照管中心核定之照顧計畫為準。</li>
   </ul></details>
 </section>
 </div></main>
 
 <script>
-{
-const QUOTA={2:10020,3:15460,4:18580,5:24100,6:28070,7:32090,8:36180};
-const RESP=l=>l>=7?48510:32340;
-const PRICE={BB:{2:[675,340],3:[840,420],4:[920,460],5:[1045,525],6:[1130,565],7:[1210,605],8:[1285,645]}};
-const PCT={1:0,2:5,3:16};
-// 每趟交通補助：未滿 11 公里 115；滿 11 公里起每多 1 公里加 15（11 公里 130、12 公里 145、13 公里 160），全部算補助、扣額度（與日照管家相同）
-const BD03=115,FREE_KM=10,PER_KM=15;
+// 單機版（不連日照管家）：價格、額度、部分負擔寫在這裡；長照給付標準調整時，改這一段（日照管家則改「系統設定」）
+// 畫面與算法和日照管家「新案試算」（daycare\public\calc\index.html）相同
+const SETTINGS={"center": {"name": "社團法人苗栗縣頭屋鄉象山社區發展協會附設苗栗縣私立象山社區長照機構", "short": "象山園日照中心", "phone": "037-252256"}, "prices": {"full": {"2": 675, "3": 840, "4": 920, "5": 1045, "6": 1130, "7": 1210, "8": 1285}, "half": {"2": 340, "3": 420, "4": 460, "5": 525, "6": 565, "7": 605, "8": 645}, "BD01": 200, "BD02": 150, "BD03": 115, "GA03": 1250, "GA04": 625, "bd03_free_km": 10, "bd03_extra_per_km": 15}, "quota": {"2": 10020, "3": 15460, "4": 18580, "5": 24100, "6": 28070, "7": 32090, "8": 36180}, "resp_quota": {"low": 32340, "high": 48510}, "copay": {"第三類": 16, "第二類": 5, "第一類": 0}};
+Promise.resolve(SETTINGS).then(S=>{
+const FREE_KM=Number(S.prices.bd03_free_km??10),PER_KM=Number(S.prices.bd03_extra_per_km??15);
+// 每趟交通補助：未滿 11 公里 115；滿 11 公里起每多 1 公里加 15（11 公里 130、12 公里 145、13 公里 160），全部算補助、扣額度
 const tripAdd=p=>Math.max(0,Math.floor((Number(p.dist)||0)-FREE_KM))*PER_KM;
+const P={BD01:Number(S.prices.BD01),BD02:Number(S.prices.BD02??150),BD03:Number(S.prices.BD03),GA03:Number(S.prices.GA03),GA04:Number(S.prices.GA04)};
+
+{
+const QUOTA=Object.fromEntries([2,3,4,5,6,7,8].map(l=>[l,Number(S.quota[l])]));
+const RESP=l=>l>=7?Number(S.resp_quota.high):Number(S.resp_quota.low);
+const PRICE={BB:Object.fromEntries([2,3,4,5,6,7,8].map(l=>[l,[Number(S.prices.full[l]),Number(S.prices.half[l])]]))};
+const PCT={1:Number(S.copay['第一類']??0),2:Number(S.copay['第二類']??5),3:Number(S.copay['第三類']??16)};
 const RPRICE={2:[810,405],3:[1005,505],4:[1105,555],5:[1255,630],6:[1355,680],7:[1450,725],8:[1540,770]};
 const CLS={1:'低收、中低收入戶等',2:'中低收老人津貼第 2 款或身障生活補助',3:'一般戶'};
 const NAME={BB:'日間照顧'};
@@ -227,22 +230,23 @@ function calc(p){
   // 扣額度順序：其他服務 → 半日 → 接送 → 全日 → 沐浴 → 晚餐
   const care=[
     {k:'day',o:2,code:code(p.type,p.lv,1),name:NAME[p.type]+'（半日）',price:ph,rp:rh,qty:p.half},
-    {k:'trip',o:3,code:'BD03',name:'社區式交通接送'+(tripAdd(p)?`（${p.dist} 公里）`:''),price:BD03+tripAdd(p),rp:140+tripAdd(p),qty:days*p.trips},
+    {k:'trip',o:3,code:'BD03',name:'社區式交通接送'+(tripAdd(p)?`（${p.dist} 公里）`:''),price:P.BD03+tripAdd(p),rp:140+tripAdd(p),qty:days*p.trips},
     {k:'day',o:1,code:code(p.type,p.lv,0),name:NAME[p.type]+'（全日）',price:pf,rp:rf,qty:p.full},
-    {k:'add',o:4,code:'BD01',name:'社區式協助沐浴',price:200,rp:240,qty:p.bath},
-    {k:'add',o:5,code:'BD02',name:'社區式晚餐',price:150,rp:180,qty:p.dinner}];
+    {k:'add',o:4,code:'BD01',name:'社區式協助沐浴',price:P.BD01,rp:240,qty:p.bath},
+    {k:'add',o:5,code:'BD02',name:'社區式晚餐',price:P.BD02,rp:180,qty:p.dinner}];
   const resp=[
-    {k:'resp',o:6,code:'GA03',name:'日照中心喘息（全日）',price:1250,rp:1500,qty:p.gaF},
-    {k:'resp',o:7,code:'GA04',name:'日照中心喘息（半日）',price:625,rp:750,qty:p.gaH}];
-  const alloc=(arr,r)=>{for(const it of arr){const c=Math.min(it.qty,Math.floor(r/it.price));it.cov=c;it.over=it.qty-c;r-=c*it.price;it.unitCo=Math.floor(it.price*pct/100);it.copay=c*it.unitCo;it.overPay=it.over*it.price;it.claim=c*(p.remote?it.rp:it.price);it.gov=it.claim-it.copay}return r};
+    {k:'resp',o:6,code:'GA03',name:'日照中心喘息（全日）',price:P.GA03,rp:1500,qty:p.gaF},
+    {k:'resp',o:7,code:'GA04',name:'日照中心喘息（半日）',price:P.GA04,rp:750,qty:p.gaH}];
+  const alloc=(arr,r)=>{for(const it of arr){const c=Math.min(it.qty,Math.floor(r/it.price));it.cov=c;it.over=it.qty-c;r-=c*it.price;it.unitCo=Math.floor(it.price*pct/100+1e-9);it.copay=c*it.unitCo;it.overPay=it.over*it.price;it.claim=c*(p.remote?it.rp:it.price);it.gov=it.claim-it.copay}return r};
   const remAfter=alloc(care,Math.max(0,quota-p.other));
   const respAfter=alloc(resp,Math.max(0,p.respLeft));
   const all=[...care,...resp];
   const sum=f=>all.reduce((a,x)=>a+f(x),0);
-  const self=p.selfDay*(days+p.gaF+p.gaH)+p.selfMonth;
+  const overKm=0,trExtra=0;   // 交通加給已算進 BD03 補助，不另收自費
+  const selfItems=p.selfDay*(days+p.gaF+p.gaH)+p.selfMonth,self=selfItems+trExtra;
   const copay=sum(x=>x.copay),overPay=sum(x=>x.overPay),gov=sum(x=>x.gov);
   const seg=k=>care.filter(x=>x.k===k).reduce((a,x)=>a+x.cov*x.price,0);
-  return {p,pct,quota,pf,ph,days,care,resp,lines:all.filter(x=>x.qty>0).sort((a,b)=>a.o-b.o),claim:all.reduce((a,x)=>a+x.claim,0),copay,overPay,gov,self,total:copay+overPay+self,
+  return {p,pct,quota,pf,ph,days,care,resp,lines:all.filter(x=>x.qty>0).sort((a,b)=>a.o-b.o),claim:all.reduce((a,x)=>a+x.claim,0),copay,overPay,gov,self,selfItems,trExtra,overKm,total:copay+overPay+self,
     remAfter,respAfter,respUsed:resp.reduce((a,x)=>a+x.cov*x.price,0),
     segs:{oth:Math.min(p.other,quota),day:seg('day'),trip:seg('trip'),add:seg('add'),ov:care.reduce((a,x)=>a+x.overPay,0)}};
 }
@@ -251,7 +255,7 @@ function read(){
   const n=id=>Math.max(0,Math.floor(+$(id).value||0));
   return {lv:+$('lv').value,cls:+$('cls').value,fw:$('fw').checked,area:$('area').value,remote:!!$('area').value,other:n('other'),type:'BB',full:Math.min(31,n('full')),half:Math.min(31,n('half')),
     trips:+$('trips').value,dist:Math.max(0,+$('dist').value||0),bath:n('bath'),dinner:n('dinner'),gaF:n('gaF'),gaH:n('gaH'),respLeft:n('respLeft'),selfDay:n('selfDay'),selfMonth:n('selfMonth'),
-    mon:/^\d{4}-\d{2}$/.test($('mon').value)?$('mon').value:nextMon(),open:5};
+    nm:$('nm').value.trim(),mon:/^\d{4}-\d{2}$/.test($('mon').value)?$('mon').value:nextMon(),open:5};
 }
 function write(p){for(const k in p){const el=$(k);if(!el)continue;if(el.type==='checkbox')el.checked=p[k];else el.value=p[k]}}
 
@@ -271,7 +275,7 @@ function plans(p){
   const every=cnt(p.mon,open),mwf=cnt(p.mon,[1,3,5]),tt=cnt(p.mon,[2,4]);
   let N=0;while(N<every&&fits(mk(N+1)))N++;
   // 方案 5：依序找「每天來 → 週一三五 → 週二四」中，第一個加上喘息能撐滿 12 個月的；都不行就顯示週二四並標示無法達成
-  const cands=[[`每天來（${every} 天）`,every],[`週一、三、五來（${mwf} 天）`,mwf],[`週二、四來（${tt} 天）`,tt]].map(([lab,d])=>{const f=Math.min(d,N),g=d-f,per=g*1250;return {lab,f,g,per,ok:per===0||p.respLeft>=per*12}});
+  const cands=[[`每天來（${every} 天）`,every],[`週一、三、五來（${mwf} 天）`,mwf],[`週二、四來（${tt} 天）`,tt]].map(([lab,d])=>{const f=Math.min(d,N),g=d-f,per=g*P.GA03;return {lab,f,g,per,ok:per===0||p.respLeft>=per*12}});
   const fail=!cands.some(c=>c.ok),pk=fail?cands[2]:cands.find(c=>c.ok);
   const note5=pk.g===0?'額度內即可排完，不需喘息':`額度內全日 ${pk.f} 天，其餘 ${pk.g} 天用喘息 GA03；${respMonths(p.respLeft,pk.per,p.mon)}`+(fail?'。最低標準（週二、四）都無法撐滿 12 個月':'，可撐滿 12 個月');
   const out=[
@@ -291,7 +295,7 @@ function plans(p){
 const desc=p=>{const a=[];if(p.full)a.push(`${NAME[p.type]}全日 ${p.full}`);if(p.half)a.push(`半日 ${p.half}`);if(p.gaF)a.push(`喘息全日 ${p.gaF}`);if(p.gaH)a.push(`喘息半日 ${p.gaH}`);return a.join('、')||'未排'};
 
 function suggest(r){
-  const p=r.p,s=[],TP=BD03+tripAdd(p),perF=r.pf+TP*p.trips,perH=r.ph+TP*p.trips;
+  const p=r.p,s=[],TP=P.BD03+tripAdd(p),perF=r.pf+TP*p.trips,perH=r.ph+TP*p.trips;
   {const pl=plans(p),rc=pl.find(o=>o.rec),d=rc.r.days;
    s.push([rc.r.overPay?'w':'',rc.r.overPay?`建議${rc.s}：連天數最少的來法都會超出額度 ${fmt(rc.r.overPay)} 元，可考慮搭配喘息（方案 5）或家屬自行接送。`
      :`建議${rc.s}：這是不超出額度下天數最多的來法，每天平均自付 ${fmt(rc.r.total/d)} 元，每月 ${fmt(rc.r.total)} 元。`])}
@@ -302,11 +306,11 @@ function suggest(r){
     s.push(['w',`照顧額度超出 ${fmt(r.segs.ov)} 元，這部分要全額自付。以目前接送方式，額度內最多可排全日 ${m} 天。`]);
     if(p.trips>0){const t=r.days*p.trips*TP;s.push(['',`接送每月占額度 ${fmt(t)} 元（${Math.round(t/r.quota*100)}%）。家屬若能自行接送其中幾天，每少 1 天來回可多出 ${fmt(TP*2)} 元額度。`])}
     const rl=Math.max(0,p.respLeft-r.respUsed);
-    if(rl>=1250)s.push(['',`今年還有 ${fmt(rl)} 元喘息額度，超出的日子可改用日照中心喘息 GA03（含接送），約 ${Math.floor(rl/1250)} 天。`]);
+    if(rl>=P.GA03)s.push(['',`今年還有 ${fmt(rl)} 元喘息額度，超出的日子可改用日照中心喘息 GA03（含接送），約 ${Math.floor(rl/P.GA03)} 天。`]);
   }else if(r.days>0){
     const room=r.remAfter;
     if(room>=perF)s.push(['',`還剩 ${fmt(room)} 元額度，可再加全日 ${Math.floor(room/perF)} 天（含接送）。`]);
-    else if(room>=200)s.push(['',`還剩 ${fmt(room)} 元額度，可加協助沐浴 BD01 ${Math.floor(room/200)} 次，或晚餐 BD02 ${Math.floor(room/150)} 次。`]);
+    else if(room>=P.BD01)s.push(['',`還剩 ${fmt(room)} 元額度，可加協助沐浴 BD01 ${Math.floor(room/P.BD01)} 次，或晚餐 BD02 ${Math.floor(room/P.BD02)} 次。`]);
     else s.push(['',`額度幾乎剛好用完，剩 ${fmt(room)} 元。`]);
   }else s.push(['i','請先填入每月全日或半日天數。']);
   if(p.cls===1&&r.segs.ov>0)s.push(['i','第一類額度內不用部分負擔，但超出額度的部分仍要全額自付，排班時要特別注意。']);
@@ -324,12 +328,15 @@ function render(){
   const r=calc(p);
   $('autoBox').classList.toggle('man',!auto);$('autoBtn').hidden=auto;
   $('autoTip').textContent=auto?`已套用建議方案：${rec.s}`:`目前為手動安排（建議：${rec.s}）`;
-  try{localStorage.setItem(KEY,JSON.stringify(p))}catch(e){}
+  try{const{nm,...q}=p;localStorage.setItem(KEY,JSON.stringify(q))}catch(e){}
   $('clsTip').textContent=`${CLS[p.cls]}，部分負擔 ${PCT[p.cls]}%`;
   $('respTip').textContent=`全年 ${fmt(RESP(p.lv))} 元`;
+  $('tripTip').textContent=`每趟 ${fmt(P.BD03)} 元起，扣照顧額度`;$('distTip').textContent=`未滿 ${FREE_KM+1} 公里每趟 ${P.BD03}；每多 1 公里加 ${PER_KM}（算補助）`;
+  $('bathTip').textContent=`${fmt(P.BD01)} 元／次`;$('dinTip').textContent=`${fmt(P.BD02)} 元／次`;$('gaFTip').textContent=`${fmt(P.GA03)} 元／日，含接送`;$('gaHTip').textContent=`${fmt(P.GA04)} 元／半日，含接送`;
   $('lvTip').textContent=`照顧額度 ${fmt(QUOTA[p.lv])} 元／月`;
   $('priceF').textContent=`${fmt(r.pf)} 元／日`;$('priceH').textContent=`${fmt(r.ph)} 元／日`;
   $('tot').textContent=fmt(r.total);$('stT').textContent=fmt(r.total)+' 元';
+  try{parent.postMessage({type:'trial-total',text:fmt(r.total)+' 元',over:r.overPay>0},location.origin)}catch(e){}
   $('gov').textContent=fmt(r.gov);$('ovp').textContent=fmt(r.overPay);
   $('ovp').classList.toggle('bad',r.overPay>0);
   $('stripTitle').textContent=`照顧及專業服務額度：已用 ${fmt(Math.min(r.quota,r.segs.oth+r.segs.day+r.segs.trip+r.segs.add))}／${fmt(r.quota)} 元`+(r.segs.ov?`，超出 ${fmt(r.segs.ov)} 元`:'');
@@ -350,7 +357,7 @@ function render(){
   $('cmpSub').textContent=`本中心開放週一至週五，國定假日或颱風假不開放。綠底為用滿額度且不超額的方案，「建議」為不超出額度下天數最多的來法，打開時自動套用。`;
   const used=o=>o.r.quota-o.r.remAfter;
   $('plans').innerHTML=pl.map((o,i)=>{const d=o.r.days+o.p.gaF+o.p.gaH,u=Math.min(o.r.quota,o.p.other+o.r.care.reduce((a,x)=>a+x.cov*x.price,0));
-    return `<tr class="${o.r.overPay===0&&o.r.remAfter<o.r.pf+(BD03+tripAdd(p))*p.trips?'best':''}"><td data-l="方案">${o.name}${o.rec?'<span class="tag">建議</span>':''}</td><td data-l="安排">${desc(o.p)}${o.note?`<br><small style="${o.warn?'color:var(--red)':''}">${o.note}</small>`:''}</td><td class="r num" data-l="到班天數">${d}</td><td class="r num" data-l="額度使用">${Math.round(u/o.r.quota*100)}%</td><td class="r num" data-l="超額自費" style="${o.r.overPay?'color:var(--red)':''}">${fmt(o.r.overPay)}</td><td class="r num" data-l="每月自付"><b>${fmt(o.r.total)}</b></td><td class="r num" data-l="平均每天">${d?fmt(o.r.total/d):'—'}</td><td data-l=""><button class="ap" data-i="${i}">套用</button></td></tr>`}).join('');
+    return `<tr class="${o.r.overPay===0&&o.r.remAfter<o.r.pf+(P.BD03+tripAdd(p))*p.trips?'best':''}"><td data-l="方案">${o.name}${o.rec?'<span class="tag">建議</span>':''}</td><td data-l="安排">${desc(o.p)}${o.note?`<br><small style="${o.warn?'color:var(--red)':''}">${o.note}</small>`:''}</td><td class="r num" data-l="到班天數">${d}</td><td class="r num" data-l="額度使用">${Math.round(u/o.r.quota*100)}%</td><td class="r num" data-l="超額自費" style="${o.r.overPay?'color:var(--red)':''}">${fmt(o.r.overPay)}</td><td class="r num" data-l="每月自付"><b>${fmt(o.r.total)}</b></td><td class="r num" data-l="平均每天">${d?fmt(o.r.total/d):'—'}</td><td data-l=""><button class="ap" data-i="${i}">套用</button></td></tr>`}).join('');
   {const row=x=>`<tr><td data-l="項目">${x.name}</td><td class="num" data-l="代碼">${x.code}</td><td class="r num" data-l="單價">${fmt(x.price)}</td><td class="r num" data-l="數量">${x.qty}</td><td class="r num" data-l="額度內">${x.cov}</td><td class="r num" data-l="部分負擔">${fmt(x.copay)}</td><td class="r num" data-l="超額自費">${fmt(x.overPay)}</td></tr>`;
    const grp=t=>`<tr class="grp"><td colspan="7">${t}</td></tr>`;
    const careRows=r.care.filter(x=>x.qty>0).sort((a,b)=>a.o-b.o);
@@ -360,17 +367,18 @@ function render(){
      +grp(`喘息額度（另一筆年度額度）：今年剩 ${fmt(p.respLeft)} 元，本月用 ${fmt(r.respUsed)} 元`)
      +(r.resp.some(x=>x.qty>0)?r.resp.filter(x=>x.qty>0).map(row).join(''):'<tr><td colspan="7" class="muted">本月未使用喘息</td></tr>');}
   $('lines').innerHTML=window.__linesHtml
-    +(r.self?`<tr><td data-l="項目">中心自費項目</td><td data-l="代碼">—</td><td class="r" data-l="單價"></td><td class="r" data-l="數量"></td><td class="r" data-l="額度內"></td><td class="r" data-l="部分負擔"></td><td class="r num" data-l="超額自費">${fmt(r.self)}</td></tr>`:'')
+    +(r.trExtra?`<tr><td data-l="項目">交通超過 ${FREE_KM} 公里（自費）</td><td data-l="代碼">—</td><td class="r" data-l="單價">${PER_KM}×${r.overKm} 公里</td><td class="r" data-l="數量">${r.days*r.p.trips} 趟</td><td class="r" data-l="額度內"></td><td class="r" data-l="部分負擔"></td><td class="r num" data-l="超額自費">${fmt(r.trExtra)}</td></tr>`:'')
+    +(r.selfItems?`<tr><td data-l="項目">中心自費項目</td><td data-l="代碼">—</td><td class="r" data-l="單價"></td><td class="r" data-l="數量"></td><td class="r" data-l="額度內"></td><td class="r" data-l="部分負擔"></td><td class="r num" data-l="超額自費">${fmt(r.selfItems)}</td></tr>`:'')
     +`<tr><td data-l="項目"><b>合計</b></td><td data-l="代碼"></td><td data-l="單價"></td><td data-l="數量"></td><td data-l="額度內"></td><td class="r num" data-l="部分負擔"><b>${fmt(r.copay)}</b></td><td class="r num" data-l="自費合計"><b>${fmt(r.overPay+r.self)}</b></td></tr>`;
   window.__r=r;window.__last={full:p.full,half:p.half,gaF:p.gaF,gaH:p.gaH};
 }
 
 function summary(r){
   const p=r.p;
-  return [`【象山日照試算】第 ${p.lv} 級・第${['','一','二','三'][p.cls]}類（部分負擔 ${r.pct}%）${p.fw?'・聘外籍看護（額度 30%）':''}`,
+  return [(p.nm?`【${p.nm}】`:'')+`【象山日照試算】第 ${p.lv} 級・第${['','一','二','三'][p.cls]}類（部分負擔 ${r.pct}%）${p.fw?'・聘外籍看護（額度 30%）':''}`,
     `安排：${desc(p)}；接送每日 ${p.trips} 趟`+(p.trips&&p.dist?`，距離 ${p.dist} 公里`:''),
     `照顧額度 ${fmt(r.quota)} 元，政府給付 ${fmt(r.gov)} 元`,
-    `部分負擔 ${fmt(r.copay)} 元＋超額自費 ${fmt(r.overPay)} 元＋中心自費 ${fmt(r.self)} 元`,
+    `部分負擔 ${fmt(r.copay)} 元＋超額自費 ${fmt(r.overPay)} 元`+(r.trExtra?`＋交通超過 ${FREE_KM} 公里 ${fmt(r.trExtra)} 元`:'')+`＋中心自費 ${fmt(r.selfItems)} 元`,
     `每月自付合計：${fmt(r.total)} 元`,
     ...r.lines.map(x=>`- ${x.code} ${x.name} ${x.price}×${x.qty}（額度內 ${x.cov}）`),
     '※ 試算僅供參考，以照管中心核定之照顧計畫為準'].join('\n');
@@ -395,13 +403,123 @@ $('autoBtn').addEventListener('click',()=>{auto=true;$('fillResp').checked=false
 $('frm').addEventListener('submit',e=>e.preventDefault());
 let prevLv=null;
 $('lv').addEventListener('change',()=>{const v=RESP(+$('lv').value),cur=+$('respLeft').value;if(cur>v||cur===RESP(prevLv))$('respLeft').value=v;prevLv=+$('lv').value;render()});
-$('reset').addEventListener('click',()=>{write(DEF);$('fillResp').checked=false;auto=true;render()});
+$('reset').addEventListener('click',()=>{write(DEF);$('nm').value='';$('fillResp').checked=false;auto=true;render()});
 $('copy').addEventListener('click',async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(summary(window.__r));b.textContent='已複製'}catch(err){b.textContent='無法複製，請手動選取'}setTimeout(()=>b.textContent='複製試算結果',1800)});
 $('plans').addEventListener('click',e=>{const b=e.target.closest('.ap');if(!b)return;auto=false;write(window.__plans[+b.dataset.i].p);render();$('frm').scrollIntoView({behavior:'smooth',block:'start'})});
+
+
+// 列印試算單（給家屬，A4 一頁）
+$('prt').addEventListener('click',()=>{const r=window.__r,p=r.p,C=S.center||{},d=new Date();
+  const [y,m]=p.mon.split('-');
+  $('ps').innerHTML=`<h1>${C.short||'日間照顧中心'}</h1><p class="org">${C.name||''}</p><h2>日間照顧服務費用試算單</h2>
+  <div class="meta"><span>姓名：${p.nm?p.nm.replace(/[<>&]/g,''):'＿＿＿＿＿＿'}</span><span>試算月份：${+y-1911} 年 ${+m} 月</span>
+  <span>長照需要等級：第 ${p.lv} 級</span><span>身分別：第${['','一','二','三'][p.cls]}類（部分負擔 ${r.pct}%）</span>
+  <span>安排：${desc(p)}</span><span>接送：${['自行接送','單程 1 趟','來回 2 趟'][p.trips]}${p.trips&&p.dist?`（${p.dist} 公里）`:''}</span></div>
+  <table><thead><tr><th>項目</th><th>代碼</th><th>單價</th><th>數量</th><th>額度內</th><th>部分負擔</th><th>超額自費</th></tr></thead><tbody>${$('lines').innerHTML}</tbody></table>
+  <div class="tot"><span>政府給付 ${fmt(r.gov)} 元</span><span>家屬每月自付 <b>${fmt(r.total)}</b> 元</span></div>
+  <ul><li>本試算僅供參考，實際費用以照管中心核定之照顧計畫及實際出席天數為準。</li>
+  <li>照顧額度每月 ${fmt(r.quota)} 元；超出額度的部分需全額自付。</li>
+  <li>交通接送每趟補助 ${P.BD03} 元；單程滿 ${FREE_KM+1} 公里起，每多 1 公里每趟加 ${PER_KM} 元，同樣算補助、扣照顧額度，家屬依比率部分負擔。</li>
+  <li>國定假日、颱風假不開放。</li></ul>
+  <div class="sign"><span>試算日期：${d.getFullYear()-1911}/${d.getMonth()+1}/${d.getDate()}</span><span>承辦人：＿＿＿＿＿＿</span><span>聯絡電話：${C.phone||''}</span></div>`;
+  print()});
 
 let init=DEF;try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)init={...DEF,...s,mon:nextMon()}}catch(e){}
 write(init);prevLv=+$('lv').value;render();
 }
+
+// 轉成新個案：把等級、身分別帶到系統的「新增個案」
+const toCase=document.getElementById('toCase');
+if(toCase)toCase.addEventListener('click',()=>{const p=read();parent.postMessage({type:'trial-to-case',name:p.nm,cms:p.lv,welfare:['','第一類','第二類','第三類'][p.cls],summary:summary(window.__r)},location.origin)});
+}).catch(e=>{document.body.insertAdjacentHTML('afterbegin','<p style="padding:1rem;color:#c0392b">'+e.message+'</p>')});
 </script>
+<style>
+/* 外觀同日照管家（原 embed.css；單機版保留標題列） */
+header.band.top { padding: 14px max(3vw,18px) !important; }
+main { padding: 0 max(2vw,12px); }
+/* 嵌入象山日照系統時的外觀：跟系統同字型、同配色，不顯示計算機自己的標題列 */
+:root, :root[data-theme] { color-scheme: light !important;
+  --bg: #F7F5EE; --ink: #333; --mut: #7b7f72; --em: #3B6D11; --emd: #27500A; --pk: #fde4dc; --pki: #b4553f; --red: #ec6154;
+  --line: #e4e1d6; --pan: #fff; --gr: #d9d6ca; --hd: #efece2; }
+html, body { background: #F7F5EE !important; }
+body { font: 15px/1.6 "Noto Sans TC", "Microsoft JhengHei", "微軟正黑體", "PingFang TC", system-ui, sans-serif !important; color: #333; }
+.band { padding: 0 !important; }
+.wrap { max-width: none !important; }
+h1 { font-size: 1.3rem !important; } h2 { font-size: 1.12rem !important; color: #27500A; } h3 { font-size: 1rem !important; color: #27500A; }
+.pan, .res, section.pan, .card { background: #fff !important; border: 1px solid #e4e1d6 !important; border-radius: 10px !important; box-shadow: 0 1px 2px rgba(0,0,0,.04) !important; }
+button, .btn { border-radius: 6px !important; }
+.btn.p, button.p { background: #3B6D11 !important; border-color: #3B6D11 !important; color: #fff !important; }
+.btn.p:hover, button.p:hover { background: #27500A !important; }
+input, select { border-radius: 6px !important; border-color: #d9d6ca !important; font: inherit; }
+.sticky { background: #fff !important; }
+
+/* 數字等寬 */
+table, input[type=number], output, .num { font-variant-numeric: tabular-nums; }
+/* 列印時不套用字級縮放（通知單、收據要維持 A4 版面） */
+@media print { html { zoom: 1 !important; } }
+</style>
+<style>
+#ps{display:none}
+.cmp th,.det th{white-space:nowrap}.cmp td:last-child{white-space:nowrap}.ap{white-space:nowrap}
+@media print{
+  @page{size:A4;margin:14mm}
+  body>*:not(#ps){display:none!important}
+  #ps{display:block;font:12pt/1.55 "Noto Sans TC","Microsoft JhengHei","微軟正黑體",sans-serif;color:#000;background:#fff}
+  #ps h1{font-size:16pt!important;text-align:center;margin:0}#ps .org{text-align:center;font-size:10.5pt;margin:2px 0 0}
+  #ps h2{font-size:13pt!important;color:#000;text-align:center;margin:10px 0 12px}
+  #ps .meta{display:grid;grid-template-columns:1fr 1fr;gap:2px 20px;margin-bottom:10px}
+  #ps table{width:100%;border-collapse:collapse;font-size:10.5pt}#ps th,#ps td{border:1px solid #000;padding:4px 6px;color:#000;background:none!important}
+  #ps td::before{content:none!important}#ps tr{display:table-row!important}#ps td,#ps th{display:table-cell!important}#ps thead{display:table-header-group!important}
+  #ps .tot{display:flex;justify-content:space-around;border:1.5px solid #000;padding:8px;margin:12px 0;font-size:12pt}
+  #ps .tot b{font-size:15pt}
+  #ps ul{margin:6px 0;padding-left:1.3em;font-size:10.5pt}
+  #ps .sign{display:flex;justify-content:space-between;margin-top:36px}
+}
+</style>
+<div id="ps"></div>
+<style>
+/* ===== 2026-12 改版：減輕壓迫感（數字卡、細額度條、分段表單、卡片留白） ===== */
+.hero{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important;align-items:stretch!important}
+.hero>div{background:#F7F5EE;border-radius:10px;padding:12px 16px}
+.hero>div:first-child{background:#EAF3DE}
+.big{font-size:34px!important;font-weight:700!important;letter-spacing:0!important;color:#27500A}
+.kv{font-size:26px!important;font-weight:600!important;color:#3d4535}
+.kl{font-size:13px!important}
+.bar{height:12px!important;border-radius:999px!important;border:0!important;background:#efece2!important}
+.s-day{background:#97C459!important}.s-trip{background:#3B6D11!important}.s-oth{background:#C0DD97!important}
+.qline{top:-5px!important;bottom:-5px!important;width:2px!important;background:#5d6455!important}
+.barwrap{padding-top:24px!important}.qlab{font-size:12px!important;font-weight:500!important;color:#5d6455}
+.leg{font-size:13px!important}.leg i{width:10px!important;height:10px!important;border-radius:50%!important}
+.pan h2{font-size:17px!important;color:#3d4535!important;font-weight:600}
+fieldset{margin:0 0 10px!important;padding:0!important;border:0!important}
+legend{font-size:15px!important;font-weight:600!important;color:#3d4535!important;display:flex;align-items:center;gap:8px;padding:0!important;margin:14px 0 8px!important}
+.stp{font-style:normal;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#3B6D11;color:#fff;font-size:12px;font-weight:600}
+.f{margin:0 0 8px!important;gap:4px 12px!important}
+.f label{font-size:14px!important}.f small{font-size:12px!important;color:#8a8e80!important}
+select,input[type=number],input[type=month],input[type=text]{min-height:36px!important;padding:4px 10px!important;font-size:15px!important}
+#mon{min-height:36px!important}
+details.more{border-top:1px solid #e4e1d6;margin-top:8px;padding-top:6px}
+details.more>summary,details.det>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;font-weight:600;color:#3d4535;font-size:15px;padding:8px 0}
+details.more>summary span,details.det>summary span{font-weight:400;color:#8a8e80;font-size:13px}
+details.more>summary::after,details.det>summary::after{content:'▾';margin-left:auto;color:#8a8e80}
+details.det{background:#fff;border:1px solid #e4e1d6;border-radius:10px;padding:4px 16px}
+details.det>summary h2{margin:0!important}
+.sug h2,.cmp h2{font-size:17px!important;color:#3d4535!important;font-weight:600}
+.sug li{background:#fff!important;border:1px solid #e4e1d6!important;border-left:1px solid #e4e1d6!important;font-size:14px}
+.sug li:nth-child(n+2){display:none}
+.res{gap:16px!important}
+.main{grid-template-columns:minmax(0,320px) minmax(0,1fr)!important;gap:28px!important}
+.f{grid-template-columns:minmax(0,1fr) 96px!important}
+.f input,.f select{text-align:right}
+.f:has(#area){grid-template-columns:minmax(0,1fr)!important}.f:has(#area) select{text-align:left}
+.f select{text-align:left;padding-right:4px!important}
+.sug,.cmp{background:#fff;border:1px solid #e4e1d6;border-radius:10px;padding:16px 20px}
+.cmp table{margin:0 -8px;width:calc(100% + 16px)}
+.sug li{border:0!important;background:#F7F5EE!important;padding:10px 14px!important}
+details.det{padding:4px 20px!important}
+/* 手機的「每月自付」改由系統外框固定在畫面底部顯示 */
+.sticky{display:none!important}
+.sug h2,.cmp h2,details.det h2{color:#3d4535!important}
+</style>
 </body>
 </html>

@@ -4,9 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>象山日照計算機｜月底多人結算</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fonts/noto-sans-tc/noto-sans-tc.css">
 <style>
 /* 第二階段：月底多人橫式結算。版面沿用收入表欄位順序；手機改為一人一張卡片。
    規則（115-12-08 與使用者確認）：
@@ -17,7 +15,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#fff,#04140d);--ink:light-dark(#0b0b0b,#e6f2ec);--mut:light-dark(#55615c,#9db3a8);--em:#00a86b;--emd:light-dark(#007a4e,#3fd69a);--pk:light-dark(#ffd6e0,#5a2a38);--pki:light-dark(#8a2440,#ffc2d1);--red:light-dark(#d62839,#ff5a67);--line:light-dark(#dfe6e2,#1d3a2d);--pan:light-dark(#f3f8f5,#0a2318);--gr:light-dark(#c9d3ce,#2f4a3e);--inp:light-dark(#fffdf0,#10261c);--hd:light-dark(#e7f4ed,#0d2c1f);--hd2:light-dark(#fde8ee,#3a1a24);--hd3:light-dark(#e6ecfa,#14203a)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans TC","Microsoft JhengHei","微軟正黑體","PingFang TC",sans-serif}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .band{padding-block:clamp(16px,2.4vw,28px);padding-inline:max(3vw,14px)}
 button,select,input{font:inherit;color:inherit}
@@ -184,6 +182,16 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 .orgf{display:grid;grid-template-columns:repeat(auto-fill,minmax(15em,1fr));gap:8px 12px;padding:10px max(3vw,14px);background:var(--pan);border-bottom:1px solid var(--line)}
 .orgf label{display:grid;gap:2px;font-size:12px;color:var(--mut)}
 .orgf input{min-height:36px;border:1px solid var(--gr);border-radius:6px;padding:4px 8px;background:var(--bg);font-size:14px}
+/* 費用通知單工具列與機構資料：字放大、黑色（同日照管家 12/18） */
+#nt .orgf label{font-size:14px;color:light-dark(#000,var(--ink))}
+#nt .orgf label.w2{grid-column:span 2}
+#nt .orgf label.w3{grid-column:span 3}
+#nt .orgf input{background:light-dark(#fff,var(--bg));color:light-dark(#000,var(--ink));border-color:light-dark(#bbb,var(--gr));font-size:15px}
+#nt .rbar label{font-size:15px;color:light-dark(#000,var(--ink))}
+#nt .rbar select#nPay{max-width:13em}
+#nt .ngrp{display:inline-flex;align-items:center;gap:10px;flex-wrap:nowrap;white-space:nowrap}
+#nt #nCnt{font-size:16px;font-weight:700;color:light-dark(#000,var(--ink))}
+@media (max-width:700px){#nt .orgf label.w2,#nt .orgf label.w3{grid-column:auto}#nt .ngrp{flex-wrap:wrap;white-space:normal}}
 .npage{background:#fff;color:#111;width:210mm;max-width:100%;margin:16px auto;padding:8mm 10mm;box-shadow:0 2px 12px rgba(0,0,0,.15)}
 .nt1{height:128mm;display:flex;flex-direction:column;font-size:12px;line-height:1.35;overflow:hidden}
 .nt1+.nt1{border-top:1px dashed #888;padding-top:6mm;margin-top:6mm}
@@ -302,10 +310,10 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
   <label>收款方式 <select id="nPay" class="mon"><option value="*">依個案設定</option><option value="□">□現金 □匯款 □其他（勾選用）</option><option value="">（空白）</option></select></label>
   <label class="ck" id="nSelW"><input type="checkbox" id="nSel"> 只印勾選的個案</label>
   <button class="btn" id="nOrg">機構資料</button>
-  <span class="sp"></span><span class="hint" id="nCnt"></span><button class="btn p" id="nPrint">列印／存 PDF</button><button class="btn" id="nClose">關閉</button></div>
+  <span class="sp"></span><span class="ngrp"><span class="hint" id="nCnt"></span><button class="btn p" id="nPrint">列印／存 PDF</button><button class="btn" id="nClose">關閉</button></span></div>
   <div class="orgf" id="orgF" hidden>
-    <label>機構名稱<input data-o="org"></label><label>地址<input data-o="addr"></label><label>電話<input data-o="tel"></label><label>傳真<input data-o="fax"></label>
-    <label>金融機構<input data-o="bname"></label><label>銀行代號<input data-o="bank"></label><label>銀行戶名<input data-o="holder"></label><label>匯款帳號<input data-o="acct"></label>
+    <label class="w3">機構名稱<input data-o="org"></label><label class="w2">地址<input data-o="addr"></label><label>電話<input data-o="tel"></label><label>傳真<input data-o="fax"></label>
+    <label>金融機構<input data-o="bname"></label><label>銀行代號<input data-o="bank"></label><label class="w2">銀行戶名<input data-o="holder"></label><label>匯款帳號<input data-o="acct"></label>
   </div>
   <div id="nBody"></div></div>
 <div id="rpt" hidden><div class="rbar"><b>中心月結表</b><label class="ck"><input type="checkbox" id="rDet"> 附個案明細</label><span class="sp"></span><button class="btn p" id="rPrint">列印／存 PDF</button><button class="btn" id="rClose">關閉</button></div><div id="rBody"></div></div>
@@ -738,9 +746,11 @@ function noticeLines(r){
   // 跨過上限那一單位：同時算在使用與自費，使用次數以額度內完整＋部分單位顯示
   return {x,L,pct,note};
 }
+// 長照規定：民眾負擔 0 元（例如低收入戶）也要開費用明細單、收據單；當月有使用服務或有費用就要開
+const needNotice=r=>{const x=calc(r);return x.pay>0||x.grand>0||x.total>0||x.trips>0};
 function notices(){
   const o=orgS(),R=rows(),only=$('nSel').checked&&sel.size;
-  const list=R.map((r,i)=>[r,i]).filter(([r])=>(!only||sel.has(r))&&calc(r).pay>0);
+  const list=R.map((r,i)=>[r,i]).filter(([r])=>(!only||sel.has(r))&&needNotice(r));
   const dv=$('nDate').value||new Date().toISOString().slice(0,10);const [dy,dm,dd]=dv.split('-').map(Number);
   const [y,m]=mon.split('-').map(Number),title=$('nTitle').value,pay=$('nPay').value;
   $('nCnt').textContent=`共 ${list.length} 張`;
@@ -759,7 +769,7 @@ function notices(){
       <div>收據單號：${title==='收據單'?no:''}<br>收款方式：${pay==='*'?esc(r.pay||'現金'):pay==='□'?'□現金　□匯款　□其他':''}<br>備註：${note.join('；')}</div></div></div><div class="stamp"><span>機構印信</span></div></div>
       <div class="sg"><span>機構負責人：</span><span>會計：</span><span>業務負責人：</span></div></div>`};
   let h='';for(let k=0;k<list.length;k+=2)h+=`<div class="npage">${one(list[k],k)}${list[k+1]?one(list[k+1],k+1):''}</div>`;
-  $('nBody').innerHTML=h||'<p class="empty">沒有需要開立的個案（民眾負擔為 0）。</p>';
+  $('nBody').innerHTML=h||'<p class="empty">這個月沒有使用服務的個案。</p>';
 }
 $('ntBtn').onclick=()=>{if(!rows().length){alert(`${mon} 還沒有資料`);return}
   if(!$('nDate').value)$('nDate').value=new Date().toISOString().slice(0,10);
