@@ -9,7 +9,7 @@
 /* 居家服務單人試算（新個案）。外觀同 index.html（日照單人版）；不和 index.html、multi.html 互連。
    規則（115-12-18 與使用者確認）：
    - 價格、額度、部分負擔依 附表二、附表四、附表五（114-06-19 修正；資料夾內 PDF）
-   - 部分負擔＝每次自付額（單價 × 比率，無條件捨去）× 次數；跨過額度上限的那一次＝額度內剩餘金額 × 比率捨去，其餘自付（同 multi.html）
+   - 部分負擔＝每次自付額（單價 × 比率，無條件捨去）× 次數；額度不足一組時整組自費、不收部分負擔，零頭額度可給後面較便宜的項目（和 multi.html 不同，multi.html 維持舊制）
    - 家務協助 BA15、代購 BA16 含家人共用部分：只支付 50%（扣額度、依比率部分負擔），另 50% 自費（附表四；自費取整數 195 → 97、130 → 65，同 MEMO）
    - 居家喘息為 GA09（2 小時 770 元，一天最多 10 小時）；GA01、GA02 已停用
    - 到宅沐浴車 BA09、BA09a 限第 5–8 級；聘外看家庭可用（30% 額度）
@@ -186,7 +186,7 @@ tr.tt td{font-weight:700;border-top:2px solid var(--line)}
   </details>
   <details class="pan foot"><summary>計算規則與注意事項</summary><ul>
     <li>部分負擔＝每次自付額 × 次數；每次自付額＝單價 × 比率（第一類 0%、第二類 5%、第三類 16%），小數點以下無條件捨去。</li>
-    <li>額度不足時，依畫面上服務項目由上往下扣（先扣「其他服務已用額度」）；跨過額度上限的那一次，額度內剩餘金額 × 比率捨去收部分負擔，其餘全額自付。實際扣抵順序以照顧計畫為準。</li>
+    <li>額度不足時，依畫面上服務項目由上往下扣（先扣「其他服務已用額度」）；額度不足一組時，該組整組全額自付、不收部分負擔，剩下的零頭額度可留給後面較便宜的項目。實際扣抵順序以照顧計畫為準。</li>
     <li>家務協助 BA15 若為個案與家人共用的區域、代購代領代送 BA16 若含家人物品，政府只支付 50%（扣額度並依比率部分負擔），另 50% 自費（195 元 → 自費 97 元、130 元 → 自費 65 元）。個案使用的臥室、浴室不算共用區域。BA16 距離超過 5 公里的費用自付。</li>
     <li>到宅沐浴車 BA09、BA09a 限第 5–8 級；居家喘息 GA09 每 2 小時 1 單位，一天最多 10 小時。</li>
     <li>聘僱外籍看護或家庭幫傭者，照顧及專業服務額度為 30%，限用於專業服務、到宅沐浴車（BA09、BA09a）等，其餘居服 BA 碼以全額自費試算。喘息：外看無法照顧的空窗期達 30 天以上，或第 7–8 級外看短暫休假（不受 30 天限制）時可申請。</li>
@@ -274,15 +274,15 @@ function write(p){
   }
 }
 
-// 依序扣額度；跨過上限的那一次：額度內剩餘 × 比率捨去（同 multi.html）
+// 依序扣額度；額度不足一組時該組整組自費（不收部分負擔），零頭額度留給後面較便宜的項目（和 multi.html 不同）
 function alloc(items,cap,pct,blocked){
   let rem=cap;
   for(const it of items){
     const q=it.qty,u=it.qp; // u：每次扣額度的金額
-    let n=0,part=0;
-    if(!(blocked===true||(blocked&&blocked(it)))){n=Math.min(q,Math.floor(rem/u+1e-9));rem-=n*u;if(n<q&&rem>0){part=rem;rem=0}}
-    it.cov=n;it.part=part;it.used=n*u+part;
-    it.copay=n*fl(u*pct/100)+fl(part*pct/100);
+    let n=0;
+    if(!(blocked===true||(blocked&&blocked(it)))){n=Math.min(q,Math.floor(rem/u+1e-9));rem-=n*u}
+    it.cov=n;it.part=0;it.used=n*u;
+    it.copay=n*fl(u*pct/100);
     it.over=q*u-it.used;
   }
   return rem;
